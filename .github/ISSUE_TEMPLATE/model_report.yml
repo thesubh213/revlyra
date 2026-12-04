@@ -1,0 +1,70 @@
+name: Model or calibration report
+description: Report model regressions, calibration drift, artifact problems, or evaluation-gate failures.
+title: "[model] "
+labels: ["model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for model artifacts, calibration, conformal coverage,
+        feature parity, drift, or evaluation-gate problems. For ordinary API
+        bugs use the bug report form. For vulnerabilities use private reporting.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Model predictions / scores
+        - Isotonic calibration
+        - Conformal coverage / abstention
+        - Learned evidence weights
+        - Feature parity (TypeScript vs Python)
+        - Drift monitoring
+        - Evaluation gate / training script
+        - Artifact loading or versioning
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What did you observe?
+      description: Include scores, expected behavior, and the artifact version.
+      placeholder: |
+        Model 2026.12.1, policy 1.2.0. A clean review scored 0.93; expected < 0.55.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Exact command, review payload, or training/eval command. Redact identifiers and keys.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `revlyra --version` and the model/feature-spec versions.
+      placeholder: "revlyra 0.3.1 / model 2026.12.1 / feature spec 1.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options:
+        - Node / TypeScript core
+        - Python backend
+        - Both (parity issue)
+        - Training script
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant output
+      description: Paste JSON, evaluation metrics, or drift reports. Redact tenant data.
+      render: json
+    validations:
+      required: false

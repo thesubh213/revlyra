@@ -7,17 +7,28 @@ import type {
 } from '../types';
 import baseline from './baseline.json';
 import calibration from './calibration.json';
+import trained from './trained.json';
 
 export * from './monitor';
 
 const generated = calibration as Pick<ModelArtifact, 'evidence' | 'featureStats' | 'conformal'>;
 
-export const BASELINE_MODEL: ModelArtifact = {
+/**
+ * Hand-tuned linear fallback, kept for audits and for tenants that pin an
+ * artifact. It is not the default runtime model anymore.
+ */
+export const HAND_TUNED_MODEL: ModelArtifact = {
   ...(baseline as ModelArtifact),
   evidence: generated.evidence,
   featureStats: generated.featureStats,
   conformal: generated.conformal,
 };
+
+/**
+ * Default runtime model: the same stacked logistic + gradient-boosted artifact
+ * trained by `backend/scripts/train.py` and used by the Python service.
+ */
+export const BASELINE_MODEL: ModelArtifact = trained as ModelArtifact;
 
 export function resolveModel(input?: ModelArtifact): ModelArtifact {
   return input ?? BASELINE_MODEL;
@@ -77,6 +88,9 @@ export function scoreLinear(features: FeatureSet, model: ModelArtifact): number 
 export function scoreModel(features: FeatureSet, model: ModelArtifact): number {
   if (model.kind === 'tree-ensemble' && model.trees) {
     return scoreTreeEnsemble(features, model.trees);
+  }
+  if (model.kind === 'max-ensemble' && model.trees) {
+    return Math.max(scoreLinear(features, model), scoreTreeEnsemble(features, model.trees));
   }
   if (model.kind === 'stack' && model.trees && model.stack) {
     const linear = scoreLinear(features, model);

@@ -4,7 +4,8 @@ Pipeline:
   1. generate large labeled corpora (train / validation / held-out test)
   2. extract the same features the runtime uses
   3. select L2 strength + class weighting on validation PR-AUC
-  4. fit gradient-boosted trees and a logistic stack over both base models
+  4. fit gradient-boosted trees, a logistic stack for diagnostics, and the
+     deployed max-union of both bases
   5. fit isotonic calibration on validation predictions
   6. fit per-code evidence LLRs with Beta shrinkage
   7. fit split-conformal quantiles on validation pipeline scores
@@ -68,7 +69,14 @@ DATASET_DIR = ROOT / "artifacts" / "datasets"
 CORE_MODEL_DIR = ROOT.parent / "packages" / "core" / "src" / "model"
 MODEL_VERSION = "2026.12.1"
 FEATURE_SPEC_VERSION = "1.3.0"
-EXCLUDED_FEATURES = {"temp.submittedAgeDays"}
+EXCLUDED_FEATURES = {
+    # Time-relative to the training clock; drifts by construction.
+    "temp.submittedAgeDays",
+    # Language detection is a heuristic and differs slightly between the TS and
+    # Python normalizers. Its confidence is nearly constant in the corpus, so a
+    # learned coefficient becomes huge and makes the shared artifact brittle.
+    "meta.languageConfidence",
+}
 
 
 def log(message: str) -> None:
@@ -726,7 +734,7 @@ def main() -> int:
     if parity > 1e-5:
         raise SystemExit("tree export parity check failed")
 
-    log("Fitting stacked ensemble...")
+    log("Fitting stack diagnostics and max-union...")
     stack, stacked_val_raw, stacked_test_raw, stack_diagnostics = fit_stack(
         model, trees_model, scaler, X_val_scaled, X_val, y_val, X_test_scaled, X_test
     )
@@ -735,12 +743,22 @@ def main() -> int:
         f"val PR-AUC={stack_diagnostics['stackValPrAuc']}"
     )
 
-    use_stack = stack_diagnostics["stackValPrAuc"] >= max(
-        stack_diagnostics["linearValPrAuc"], stack_diagnostics["treeValPrAuc"]
+    max_val_raw = np.maximum(linear_val_raw, tree_val_raw)
+    max_test_raw = np.maximum(linear_test_raw, tree_test_raw)
+    stack_diagnostics["maxValPrAuc"] = round(float(average_precision_score(y_val, max_val_raw)), 4)
+    log(
+        f"  max-union val PR-AUC={stack_diagnostics['maxValPrAuc']} "
+        f"(stack {stack_diagnostics['stackValPrAuc']}, linear {stack_diagnostics['linearValPrAuc']}, "
+        f"trees {stack_diagnostics['treeValPrAuc']})"
     )
-    final_val_raw = stacked_val_raw if use_stack else linear_val_raw
-    final_test_raw = stacked_test_raw if use_stack else linear_test_raw
-    model_kind = "stack" if use_stack else "tree-ensemble"
+
+    # Union ensemble: either base may miss a pattern the other catches (the
+    # linear model is stronger on some context combinations, the trees on
+    # others). Taking the maximum is a conservative fusion; isotonic
+    # calibration and the threshold budget restore probability semantics.
+    final_val_raw = max_val_raw
+    final_test_raw = max_test_raw
+    model_kind = "max-ensemble"
     log(f"  selected base: {model_kind}")
 
     log("Fitting isotonic calibration on validation predictions...")
@@ -812,9 +830,7 @@ def main() -> int:
         "version": MODEL_VERSION,
         "featureSpecVersion": FEATURE_SPEC_VERSION,
         "kind": model_kind,
-        "algorithm": "stacked-logistic-gradient-boosting"
-        if use_stack
-        else "gradient-boosted-trees",
+        "algorithm": "max-union-logistic-gradient-boosting",
         "trainedAt": datetime.now(timezone.utc).isoformat(),
         "intercept": raw_intercept,
         "weights": raw_weights,
@@ -1045,6 +1061,7 @@ def main() -> int:
     write_json(ARTIFACT_DIR / "revlyra-risk-v3.evaluation.json", evaluation)
     write_json(ARTIFACT_DIR / "revlyra-calibration.json", calibration_payload)
     CORE_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    write_json(CORE_MODEL_DIR / "trained.json", artifact)
     write_json(CORE_MODEL_DIR / "calibration.json", calibration_payload)
 
     presentation = generate_presentation_corpus(seed=args.seed + 4)

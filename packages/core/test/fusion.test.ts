@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   type AnalysisContext,
   aggregateFamilies,
-  BASELINE_MODEL,
   type CanonicalReview,
   computeConfidence,
   computeDataCompleteness,
   fuse,
+  HAND_TUNED_MODEL,
   SIGNAL_FAMILIES,
   type Signal,
 } from '../src';
@@ -149,7 +149,7 @@ describe('computeDataCompleteness', () => {
 });
 
 describe('computeConfidence', () => {
-  const model = BASELINE_MODEL;
+  const model = HAND_TUNED_MODEL;
 
   it('falls back to a tiny formula without signals, capped at 0.35', () => {
     expect(computeConfidence([], 1, model, {})).toBeCloseTo(0.35, 10);
@@ -197,9 +197,9 @@ describe('computeConfidence', () => {
 
 describe('fuse', () => {
   it('produces the expected sigmoid combination with no signals', () => {
-    const result = fuse([], {}, policy, BASELINE_MODEL, review(), {});
+    const result = fuse([], {}, policy, HAND_TUNED_MODEL, review(), {});
     void result;
-    const modelScore = sigmoidOf(BASELINE_MODEL.intercept);
+    const modelScore = sigmoidOf(HAND_TUNED_MODEL.intercept);
     const value = policy.intercept + policy.modelWeight * logitOf(modelScore);
     expect(result.score).toBeCloseTo(sigmoidOf(value), 10);
     expect(result.modelScore).toBeCloseTo(modelScore, 10);
@@ -210,11 +210,11 @@ describe('fuse', () => {
 
   it('adds the family score term and grows the score with a strong signal', () => {
     const signals = [sig({ severity: 1, confidence: 1 })];
-    const result = fuse(signals, {}, policy, BASELINE_MODEL, review(), {});
+    const result = fuse(signals, {}, policy, HAND_TUNED_MODEL, review(), {});
     expect(result.familyScores.content).toBe(1);
     // Hard intercept means even a full content signal stays low, but it must
     // still dominate the no-signal score.
-    const base = fuse([], {}, policy, BASELINE_MODEL, review(), {});
+    const base = fuse([], {}, policy, HAND_TUNED_MODEL, review(), {});
     expect(result.score).toBeGreaterThan(base.score);
     expect(result.score).toBeGreaterThan(0.015);
     expect(result.score).toBeLessThan(0.05);
@@ -222,18 +222,18 @@ describe('fuse', () => {
 
   it('raises the score to the hard-flag floor when a hard signal is present', () => {
     const signals = [sig({ hard: true, severity: 0.2, confidence: 0.2 })];
-    const result = fuse(signals, {}, policy, BASELINE_MODEL, review(), {});
+    const result = fuse(signals, {}, policy, HAND_TUNED_MODEL, review(), {});
     expect(result.score).toBe(policy.hardFlagFloor);
   });
 
   it('keeps disabled families out of the fusion term', () => {
     const disabled = { ...policy, disabledFamilies: ['content' as const] };
     const signals = [sig({ family: 'content', severity: 1, confidence: 1 })];
-    const result = fuse(signals, {}, disabled, BASELINE_MODEL, review(), {});
+    const result = fuse(signals, {}, disabled, HAND_TUNED_MODEL, review(), {});
     expect(result.familyScores.content).toBe(0);
     // Hard flag still fires, so we compare against a soft-only signal instead:
     const soft = [sig({ family: 'content', severity: 0.9, confidence: 0.9 })];
-    const withDisabled = fuse(soft, {}, disabled, BASELINE_MODEL, review(), {});
+    const withDisabled = fuse(soft, {}, disabled, HAND_TUNED_MODEL, review(), {});
     const valuesEnabled = (s: Signal[]) =>
       sigmoidOf(
         disabled.intercept +
@@ -245,13 +245,13 @@ describe('fuse', () => {
           policy.familyWeights.graph * 0 +
           policy.familyWeights.rating * 0 +
           policy.familyWeights.policy * 0 +
-          disabled.modelWeight * logitOf(sigmoidOf(BASELINE_MODEL.intercept)),
+          disabled.modelWeight * logitOf(sigmoidOf(HAND_TUNED_MODEL.intercept)),
       );
     expect(withDisabled.score).toBeCloseTo(
       sigmoidOf(
         disabled.intercept +
           (policy.disabledFamilies.includes('content') ? 0 : 0) +
-          disabled.modelWeight * logitOf(sigmoidOf(BASELINE_MODEL.intercept)),
+          disabled.modelWeight * logitOf(sigmoidOf(HAND_TUNED_MODEL.intercept)),
       ),
       6,
     );
@@ -259,7 +259,7 @@ describe('fuse', () => {
   });
 
   it('clamps the score to [0, 0.999]', () => {
-    const result = fuse([], {}, policy, BASELINE_MODEL, review(), {});
+    const result = fuse([], {}, policy, HAND_TUNED_MODEL, review(), {});
     expect(result.score).toBeGreaterThanOrEqual(0);
     expect(result.score).toBeLessThanOrEqual(0.999);
   });

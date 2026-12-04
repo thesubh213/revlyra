@@ -85,7 +85,7 @@ export async function buildServer(options: BuildServerOptions): Promise<FastifyI
     service,
     webhooks,
     ...(options.worker ? { worker: options.worker } : {}),
-    version: options.version ?? '0.3.0',
+    version: options.version ?? '0.3.1',
   });
 
   app.addHook('onReady', async () => {

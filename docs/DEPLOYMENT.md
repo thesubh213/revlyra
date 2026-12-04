@@ -123,3 +123,29 @@ license files separately from the database.
 5. Verify the audit chain.
 
 Migrations are forward-only. Test upgrades against a copy of production.
+
+## Model artifacts (0.3.0)
+
+The Node runtime ships the trained artifacts inside `@revlyra/core`:
+- `packages/core/src/model/trained.json` — default max-union model.
+- `packages/core/src/model/calibration.json` — fallback-model evidence and
+  conformal calibration.
+- `packages/core/src/model/baseline.json` — hand-tuned linear weights for audit
+  and pinning.
+
+To pin a custom trained artifact, set `REVLYRA_MODEL_PATH` to the JSON file.
+Treat artifacts as code: review generated diffs, checksum them in your release
+pipeline, and deploy them read-only. The artifact carries its version, feature
+spec, calibration, evidence LLRs, conformal quantiles and tree ensemble.
+
+## Model health and drift
+
+- `GET /api/model/drift` on the Python backend returns PSI/KS alerts for recent
+  reviews.
+- `auditFeatureDrift()` in `@revlyra/core` can run inside a scheduled job.
+- Recalibrate conformal scores after material drift or a policy change.
+- Alert on `maxPsi >= 0.25`, appeal overturn rate, and the share of `hold`
+  decisions.
+
+The Python backend can run beside the Node API on a separate port; it is a
+reference model/console and does not share the production store.

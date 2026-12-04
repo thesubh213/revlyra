@@ -780,7 +780,7 @@ def extract_rating_features(item: dict | None) -> dict[str, float]:
     bimodality = compute_bimodality(observed)
 
     mean = sum(value * (index + 1) for index, value in enumerate(observed))
-    variance = sum((value * (index + 1) - mean) ** 2 for index, value in enumerate(observed))
+    variance = sum(value * ((index + 1) - mean) ** 2 for index, value in enumerate(observed))
     std_dev = math.sqrt(variance)
     baseline_mean = (item or {}).get("baselineMean")
     if baseline_mean is None:

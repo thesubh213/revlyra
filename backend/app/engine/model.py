@@ -115,6 +115,8 @@ def score_model(features: dict[str, float], model: dict) -> float:
     kind = model.get("kind", "linear")
     if kind == "tree-ensemble" and model.get("trees"):
         return score_tree_ensemble(features, model["trees"])
+    if kind == "max-ensemble" and model.get("trees"):
+        return max(score_linear(features, model), score_tree_ensemble(features, model["trees"]))
     if kind == "stack" and model.get("trees") and model.get("stack"):
         stack = model["stack"]
         linear = score_linear(features, model)

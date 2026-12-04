@@ -34,6 +34,21 @@ accuracy. For real evaluation, use reviewer-disjoint splits from YelpCHI, Ott et
 al., Salminen et al., and your own labeled data; see
 [docs/DETECTORS.md](../docs/DETECTORS.md#research-basis).
 
+## Cross-runtime parity
+
+`research/parity/` checks that the TypeScript and Python runtimes extract the
+same features and produce the same scores from the shared trained artifact:
+
+```bash
+pnpm build
+node research/parity/dump-corpus-ts.mjs
+cd backend && python ../research/parity/dump_corpus_py.py && cd ..
+node research/parity/compare-corpus.mjs
+```
+
+Latest: 149 cases, zero score deltas above 0.05. See
+[parity/README.md](parity/README.md).
+
 ## Adding an attack
 
 1. Add a generator function returning `{ review, context, fake, attack }`.

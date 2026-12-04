@@ -465,7 +465,7 @@ export interface ConformalArtifact {
 export interface ModelArtifact {
   version: string;
   featureSpecVersion: string;
-  kind?: 'linear' | 'tree-ensemble' | 'stack';
+  kind?: 'linear' | 'tree-ensemble' | 'max-ensemble' | 'stack';
   intercept: number;
   weights: Record<string, number>;
   trees?: TreeEnsemble;

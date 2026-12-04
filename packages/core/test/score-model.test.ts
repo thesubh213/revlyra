@@ -3,11 +3,13 @@ import {
   BASELINE_MODEL,
   buildReasons,
   calibrate,
+  HAND_TUNED_MODEL,
   logit,
   type ModelArtifact,
   resolveModel,
   type Signal,
   scoreModel,
+  scoreTreeEnsemble,
   sigmoid,
   topReasons,
 } from '../src';
@@ -31,13 +33,23 @@ describe('resolveModel', () => {
 });
 
 describe('BASELINE_MODEL shape', () => {
-  it('is calibrated and has a 2026.10.1 version with 39 weights', () => {
-    expect(BASELINE_MODEL.version).toBe('2026.10.1');
-    expect(BASELINE_MODEL.featureSpecVersion).toBe('1.0.0');
-    expect(BASELINE_MODEL.intercept).toBe(-3.05);
-    expect(Object.keys(BASELINE_MODEL.weights)).toHaveLength(39);
-    expect(BASELINE_MODEL.calibration.kind).toBe('identity');
-    expect(BASELINE_MODEL.metrics?.calibrationStatus).toBe(1);
+  it('ships the trained max-union artifact with conformal and evidence blocks', () => {
+    expect(BASELINE_MODEL.version).toBe('2026.12.1');
+    expect(BASELINE_MODEL.featureSpecVersion).toBe('1.3.0');
+    expect(BASELINE_MODEL.kind).toBe('max-ensemble');
+    expect(Object.keys(BASELINE_MODEL.weights).length).toBeGreaterThan(100);
+    expect(BASELINE_MODEL.trees?.trees.length).toBeGreaterThan(100);
+    expect(BASELINE_MODEL.calibration.kind).toBe('isotonic');
+    expect(BASELINE_MODEL.conformal?.calibrationSize).toBeGreaterThan(1000);
+    expect(Object.keys(BASELINE_MODEL.evidence?.codes ?? {}).length).toBeGreaterThan(30);
+    expect(BASELINE_MODEL.featureStats?.['text.exactDup']).toBeDefined();
+  });
+
+  it('keeps the hand-tuned linear artifact available for audits', () => {
+    expect(HAND_TUNED_MODEL.version).toBe('2026.10.1');
+    expect(HAND_TUNED_MODEL.kind).toBeUndefined();
+    expect(Object.keys(HAND_TUNED_MODEL.weights)).toHaveLength(39);
+    expect(HAND_TUNED_MODEL.calibration.kind).toBe('identity');
   });
 });
 
@@ -82,7 +94,17 @@ describe('logit', () => {
 });
 
 describe('scoreModel', () => {
-  const model = BASELINE_MODEL;
+  const model = HAND_TUNED_MODEL;
+
+  it('evaluates the trained max-union model in both bases', () => {
+    const empty = scoreModel({}, BASELINE_MODEL);
+    expect(empty).toBeGreaterThan(0);
+    expect(empty).toBeLessThan(1);
+    const sparse = scoreModel({ 'text.exactDup': 1 }, BASELINE_MODEL);
+    expect(sparse).toBeGreaterThanOrEqual(0);
+    expect(sparse).toBeLessThanOrEqual(1);
+    expect(scoreTreeEnsemble({ 'text.exactDup': 1 }, BASELINE_MODEL.trees!)).toBeGreaterThan(0);
+  });
 
   it('returns the sigmoid of the intercept-only value for empty features', () => {
     expect(scoreModel({}, model)).toBe(sigmoid(model.intercept));

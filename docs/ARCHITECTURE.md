@@ -76,12 +76,12 @@ logit(p) = policy.intercept
 
 - `evidenceLogit` is the sum of learned per-reason-code log-likelihood ratios,
   weighted by detector confidence (see [ENGINE.md](ENGINE.md#3-detectors-and-evidence)).
-- `calibratedModelScore` comes from the stacked risk model (linear + trees),
-  then isotonic calibration.
+- `calibratedModelScore` comes from the max-union risk model (linear + trees,
+  unioned before calibration).
 - `p` is clamped to 0.999.
 - A hard flag raises `p` to at least `hardFlagFloor` (0.82 by default) but never
   auto-removes without policy opt-in and confidence.
-- Isotonic calibration knots, tree ensembles, stack weights, evidence LLRs,
+- Isotonic calibration knots, tree ensembles, union diagnostics, evidence LLRs,
   feature statistics, and conformal quantiles all live in the model artifact.
 - Confidence is a function of data completeness, signal confidence, family
   diversity, and model calibration quality.

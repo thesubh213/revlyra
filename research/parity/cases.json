@@ -1,0 +1,189 @@
+[
+  {
+    "name": "genuine",
+    "review": {
+      "id": "p1",
+      "itemId": "drill",
+      "reviewerId": "u1",
+      "rating": 4,
+      "text": "I bought this for my workshop three weeks ago. The 12mm chuck holds bits securely and the battery lasted about four hours on a full charge. It is heavier than my old drill, but the extra power is worth it. The plastic case feels cheap, though.",
+      "submittedAt": "2026-11-18T09:00:00Z",
+      "verifiedPurchase": true,
+      "context": { "locale": "en-US", "timezone": "America/Los_Angeles" }
+    },
+    "context": {
+      "reviewer": {
+        "id": "u1",
+        "accountCreatedAt": "2022-01-10T00:00:00Z",
+        "totalReviews": 34,
+        "reviewsLast24h": 1,
+        "reviewsLast7d": 2,
+        "reviewsLast30d": 6,
+        "ratingDistribution": [2, 2, 6, 12, 12],
+        "ratingEntropy": 1.4,
+        "fiveStarRatio": 0.35,
+        "verifiedPurchaseRatio": 0.9,
+        "sharedDeviceCount": 0,
+        "sharedSubnetCount": 1,
+        "recentIntervalsSeconds": [86400, 172800, 259200, 345600, 432000]
+      },
+      "item": {
+        "id": "drill",
+        "totalReviews": 240,
+        "averageRating": 4.2,
+        "ratingDistribution": [12, 16, 30, 70, 112],
+        "recentReviews24h": 4,
+        "expectedReviewsPerDay": 5,
+        "baselineDistribution": [0.05, 0.07, 0.13, 0.3, 0.45],
+        "baselineMean": 4.1
+      },
+      "corpus": { "totalReviews": 1200 },
+      "peer": { "medianReviewsPerDay": 0.6 },
+      "now": "2026-11-18T12:00:00Z"
+    }
+  },
+  {
+    "name": "duplicate",
+    "review": {
+      "id": "p2",
+      "itemId": "drill",
+      "reviewerId": "u2",
+      "rating": 5,
+      "text": "Best product ever!!! Works perfectly and the quality is amazing. Highly recommend to everyone!",
+      "submittedAt": "2026-11-18T11:55:00Z",
+      "verifiedPurchase": false,
+      "context": { "locale": "en-US" }
+    },
+    "context": {
+      "reviewer": {
+        "id": "u2",
+        "accountCreatedAt": "2026-11-18T10:00:00Z",
+        "totalReviews": 1,
+        "reviewsLast24h": 5,
+        "reviewsLast7d": 5,
+        "reviewsLast30d": 5,
+        "sharedDeviceCount": 4,
+        "sharedSubnetCount": 20,
+        "recentIntervalsSeconds": [12, 18, 22, 15]
+      },
+      "item": {
+        "id": "drill",
+        "totalReviews": 240,
+        "averageRating": 4.2,
+        "ratingDistribution": [12, 16, 30, 70, 112],
+        "recentReviews24h": 40,
+        "expectedReviewsPerDay": 5,
+        "baselineDistribution": [0.05, 0.07, 0.13, 0.3, 0.45]
+      },
+      "corpus": { "totalReviews": 1200 },
+      "peer": { "medianReviewsPerDay": 0.6 },
+      "now": "2026-11-18T12:00:00Z",
+      "textMatches": [
+        {
+          "reviewId": "p2-original",
+          "reviewerId": "u3",
+          "itemId": "drill",
+          "similarity": 1,
+          "kind": "exact",
+          "submittedAt": "2026-11-18T11:54:00Z"
+        }
+      ]
+    }
+  },
+  {
+    "name": "evasion",
+    "review": {
+      "id": "p3",
+      "itemId": "drill",
+      "reviewerId": "u4",
+      "rating": 5,
+      "text": "Th1s pr0duct 1s 4m4z1ng and w0rks p3rf3ctly. H1ghly r3c0mm3nd to 3v3ry0n3!",
+      "submittedAt": "2026-11-18T10:00:00Z",
+      "verifiedPurchase": false,
+      "context": { "locale": "en-US", "recentAccountsOnSubnet": 30, "recentAccountsOnDevice": 4 }
+    },
+    "context": {
+      "reviewer": {
+        "id": "u4",
+        "accountCreatedAt": "2026-11-10T10:00:00Z",
+        "totalReviews": 3,
+        "reviewsLast24h": 3,
+        "reviewsLast7d": 3,
+        "reviewsLast30d": 3,
+        "sharedDeviceCount": 4,
+        "sharedSubnetCount": 30,
+        "recentIntervalsSeconds": [40, 55, 62, 44, 51]
+      },
+      "item": {
+        "id": "drill",
+        "totalReviews": 120,
+        "averageRating": 4.1,
+        "ratingDistribution": [6, 8, 16, 35, 55],
+        "recentReviews24h": 6,
+        "expectedReviewsPerDay": 3,
+        "baselineDistribution": [0.05, 0.07, 0.13, 0.3, 0.45]
+      },
+      "corpus": { "totalReviews": 5000 },
+      "peer": { "medianReviewsPerDay": 0.6 },
+      "now": "2026-11-18T12:00:00Z"
+    }
+  },
+  {
+    "name": "media",
+    "review": {
+      "id": "p4",
+      "itemId": "drill",
+      "reviewerId": "u5",
+      "rating": 5,
+      "text": "The photo shows exactly what arrived. Build quality is good so far.",
+      "submittedAt": "2026-11-18T10:00:00Z",
+      "verifiedPurchase": false,
+      "media": [
+        {
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+          "phash": "0123456789abcdef",
+          "width": 1200,
+          "height": 900,
+          "mime": "image/jpeg",
+          "exif": { "Make": "Canon", "Model": "EOS R8", "Software": "Camera Firmware 1.2" },
+          "capturedAt": "2026-11-10T10:00:00Z"
+        }
+      ],
+      "context": { "locale": "en-US" }
+    },
+    "context": {
+      "reviewer": {
+        "id": "u5",
+        "accountCreatedAt": "2025-01-10T00:00:00Z",
+        "totalReviews": 20,
+        "reviewsLast24h": 1,
+        "reviewsLast7d": 2,
+        "reviewsLast30d": 4,
+        "ratingDistribution": [1, 2, 3, 6, 8],
+        "sharedDeviceCount": 0,
+        "sharedSubnetCount": 1
+      },
+      "item": {
+        "id": "drill",
+        "totalReviews": 120,
+        "averageRating": 4.1,
+        "ratingDistribution": [6, 8, 16, 35, 55],
+        "recentReviews24h": 2,
+        "expectedReviewsPerDay": 3,
+        "baselineDistribution": [0.05, 0.07, 0.13, 0.3, 0.45]
+      },
+      "corpus": { "totalReviews": 5000 },
+      "peer": { "medianReviewsPerDay": 0.6 },
+      "now": "2026-11-18T12:00:00Z",
+      "mediaMatches": [
+        {
+          "reviewId": "p4-original",
+          "reviewerId": "u6",
+          "itemId": "drill",
+          "kind": "exact",
+          "distance": 0
+        }
+      ]
+    }
+  }
+]

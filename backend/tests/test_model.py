@@ -49,7 +49,7 @@ def test_score_model_responds_to_duplicate_feature():
 
 def test_artifact_ships_ensemble_conformal_and_evidence():
     model = load_model()
-    assert model["kind"] in ("stack", "tree-ensemble")
+    assert model["kind"] in ("max-ensemble", "stack", "tree-ensemble")
     assert model["trees"]["trees"]
     assert model["conformal"]["calibrationSize"] >= 100
     assert model["conformal"]["targetFpr"] <= 0.1

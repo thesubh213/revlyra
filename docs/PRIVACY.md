@@ -48,6 +48,20 @@ defends against reintroduction through call payloads:
 Purges remove reviews, signals, text fingerprints, media hashes, and graph edges.
 Use Postgres partitioning or scheduled jobs for very large stores.
 
+## Engine fields added in 0.3.0
+
+`conformal`, `triage`, `contributions`, and `evidence` are derived from the same
+review data already in scope. They add **no new identifiers**:
+- Conformal values are score quantiles and p-values.
+- Triage values are priority, band, and reason labels.
+- Contributions are feature names and numeric weights.
+- Evidence values are per-reason-code log-odds.
+
+Model artifacts contain aggregate weights, tree thresholds, calibration knots
+and feature quantiles — not review text or reviewer identifiers. Stored review
+detail recomputes these fields from persisted context, so no additional
+personal data is retained.
+
 Privacy-first deployments can set `REVLYRA_STORE_RAW_TEXT=false` (default) to keep
 only normalized/redacted text, or implement an ephemeral text store by extending
 `ReviewService`.

@@ -36,7 +36,7 @@ def test_meta(client):
     assert body["model"]["featureCount"] > 40
     assert len(body["policies"]) >= 5
     assert body["reasonCodes"]
-    assert body["model"]["kind"] in ("stack", "tree-ensemble")
+    assert body["model"]["kind"] in ("max-ensemble", "stack", "tree-ensemble")
     assert body["model"]["conformal"]["calibrationSize"] >= 100
 
 
@@ -103,6 +103,10 @@ def test_review_detail_and_status_workflow(client):
     assert detail["review"]["id"] == listed["id"]
     assert "reasons" in detail["analysis"]
     assert "features" in detail["analysis"]
+    assert detail["analysis"]["conformal"]["calibrationSize"] >= 100
+    assert detail["analysis"]["triage"]["band"] in {"routine", "watch", "review", "urgent"}
+    assert isinstance(detail["analysis"]["contributions"], list)
+    assert detail["analysis"]["evidence"]["applied"] is True
     assert detail["state"]["humanStatus"] in {"pending", "approved", "escalated", "removed"}
 
     response = client.post(

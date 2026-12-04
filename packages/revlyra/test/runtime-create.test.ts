@@ -43,7 +43,7 @@ describe('createRevlyra', () => {
     expect(runtime.config.privacy.pepper).toBe('runtime-config-pepper-aaaa');
     expect(runtime.store).toBeTruthy();
     expect(runtime.policy.id).toBe('balanced');
-    expect(runtime.model.version).toBe('2026.10.1');
+    expect(runtime.model.version).toBe('2026.12.1');
     expect(typeof runtime.close).toBe('function');
     await runtime.close();
   });

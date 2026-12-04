@@ -101,14 +101,16 @@ jobs:
       - name: Publish to npm
         if: env.NODE_AUTH_TOKEN != ''
         run: pnpm -r publish --access public --provenance --no-git-checks
-      - name: Create GitHub release
+      - name: Create or refresh GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # A retagged release re-runs this job; replace the previous release so
+          # notes and assets always match the tag being published.
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release delete "$RELEASE_TAG" --yes
+          fi
           gh release create "$RELEASE_TAG" dist-packages/*.tgz \
             --title "Revlyra $RELEASE_TAG" \
             --generate-notes \
-            --verify-tag || \
-          gh release create "$RELEASE_TAG" dist-packages/*.tgz \
-            --title "Revlyra $RELEASE_TAG" \
-            --generate-notes
+            --verify-tag

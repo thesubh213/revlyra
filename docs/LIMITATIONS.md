@@ -5,7 +5,7 @@ and should be reflected in your UI, policies, and appeals process.
 
 ## Evaluation limits
 
-The bundled synthetic evaluation reports very high scores (F1 0.9932 on the
+The bundled synthetic evaluation reports very high scores (F1 0.9925 on the
 held-out split). That corpus is intentionally easy: attacks share text, timing,
 media hashes, or network context, and the generator is the same one used for
 training. It validates the plumbing and guards regressions; it is not a
@@ -22,10 +22,10 @@ own traffic.
 - **Saturated scores reduce conformal usefulness.** When clean scores cluster
   at 0 and attack scores at 1, the abstain region is tiny. Real traffic is less
   separable; expect more abstentions there.
-- **Stacked ensembles are less transparent than a linear model.** The linear
+- **Union ensembles are less transparent than a linear model.** The linear
   component has exact per-feature contributions; tree interactions are not
   decomposed into Shapley values. Use the reason codes and linear contributions
-  for explanations, and treat the ensemble as a ranking layer.
+  for explanations, and treat the union as a ranking layer.
 - **Learned evidence is only as good as its labels.** Per-code LLRs inherit
   label bias. Rare codes are shrunk toward zero and codes with support below 30
   are ignored, but a biased calibration corpus still produces biased weights.

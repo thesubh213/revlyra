@@ -176,3 +176,18 @@ Before production:
 2. Prefer a replica.
 3. Set `--limit` and a query time window.
 4. Confirm the mapping never selects unnecessary PII columns.
+
+## What a scan produces (0.3.0)
+
+Each ingested review runs through the full engine, so the stored result and
+`GET /v1/reviews/:id` include:
+- `score`, `band`, `decision`, `confidence`, `dataCompleteness`
+- `signals[]` and `reasons[]` with stable codes and redacted evidence
+- `conformal` — p-values, prediction set, abstention, calibration size
+- `triage` — human-review priority, band, and reasons
+- `contributions[]` — signed linear model contributions
+- `evidence` — learned log-odds and per-code contributions
+
+Stored reviews are recomputed on read from their persisted context and the
+current model artifact, so model upgrades apply retroactively without a schema
+migration. Source data is still never written back.

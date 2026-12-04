@@ -25,7 +25,7 @@ class Settings:
     )
     api_prefix: str = "/api"
     title: str = "Revlyra Review Integrity API"
-    version: str = "0.3.0"
+    version: str = "0.3.1"
 
 
 settings = Settings()

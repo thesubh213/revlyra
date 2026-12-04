@@ -11,16 +11,19 @@ from ..dataset.catalog import ALL_TYPES, ATTACK_TYPES, CLEAN_TYPES, TYPE_CATALOG
 from ..dataset.generator import generate_presentation_corpus
 from ..config import DATASET_DIR
 from ..engine.codes import CODE_DESCRIPTIONS, CODES, SIGNAL_FAMILIES
+from ..engine.conformal import conformal_evaluate
+from ..engine.evidence import evidence_logit
 from ..engine.model import (
     ARTIFACT_PATH,
     EVALUATION_PATH,
     TRAINING_REPORT_PATH,
+    feature_contributions,
     load_model,
     model_info,
 )
 from ..engine.monitor import audit_feature_drift
 from ..engine.pipeline import ReviewValidationError, analyze_review
-from ..engine.policy import list_policies
+from ..engine.policy import get_policy, list_policies
 from ..engine.triage import triage_analysis
 from ..schemas import AnalyzeRequest, DatasetGenerateRequest, StatusUpdate
 from ..store import Store
@@ -135,6 +138,37 @@ def review_detail(request: Request, review_id: str) -> dict:
     detail = _store(request).get_review(review_id)
     if detail is None:
         raise HTTPException(status_code=404, detail="Review not found.")
+    analysis = detail["analysis"]
+    model = load_model()
+    policy = get_policy("balanced")
+    conformal = conformal_evaluate(
+        analysis["score"],
+        model.get("conformal"),
+        alpha=(policy.get("conformal") or {}).get("alpha"),
+        min_calibration_size=int((policy.get("conformal") or {}).get("minCalibrationSize", 100)),
+    )
+    if conformal:
+        analysis["conformal"] = conformal
+    evidence, evidence_contributions = evidence_logit(analysis.get("signals") or [], model.get("evidence"))
+    analysis["evidence"] = {
+        "logit": evidence,
+        "applied": bool(model.get("evidence")) and float(policy.get("evidenceWeight", 0)) > 0,
+        "contributions": evidence_contributions,
+    }
+    triage = triage_analysis(
+        {
+            "score": analysis["score"],
+            "familyScores": analysis.get("familyScores") or {},
+            "dataCompleteness": analysis.get("dataCompleteness", 0),
+            "safety": analysis.get("safety"),
+            "conformal": conformal,
+        },
+        {"holdThreshold": policy["thresholds"]["hold"]},
+    )
+    analysis["triage"] = triage
+    contributions = feature_contributions(analysis.get("features") or {}, model)
+    if contributions:
+        analysis["contributions"] = contributions
     return detail
 
 

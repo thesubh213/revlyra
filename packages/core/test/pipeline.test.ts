@@ -128,7 +128,7 @@ describe('analysis pipeline', () => {
 
   it('produces stable timings and model metadata', () => {
     const result = analyzeReview(genuine, genuineContext, { now });
-    expect(result.modelVersion).toBe('2026.10.1');
+    expect(result.modelVersion).toBe('2026.12.1');
     expect(result.policyVersion).toBe('1.2.0');
     expect(result.timings.total).toBeGreaterThanOrEqual(0);
     expect(result.triage?.band).toBeDefined();

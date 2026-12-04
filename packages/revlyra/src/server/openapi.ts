@@ -2,7 +2,7 @@ export const openApiDocument = {
   openapi: '3.1.0',
   info: {
     title: 'Revlyra Review Integrity API',
-    version: '0.3.0',
+    version: '0.3.1',
     description:
       'Risk scoring, explanations, review selection, and item integrity. This API returns risk signals, not proof that a review is fraudulent.',
   },

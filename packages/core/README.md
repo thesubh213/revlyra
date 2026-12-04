@@ -38,7 +38,7 @@ Includes:
 - Content, behaviour, temporal, network, media, rating, policy, graph, semantic
   detectors (50 stable reason codes)
 - Family fusion plus learned per-code evidence log-likelihood ratios
-- Stacked linear + gradient-boosted tree risk model and isotonic calibration
+- Max-union logistic + gradient-boosted tree risk model and isotonic calibration
 - Split-conformal risk control (p-values, prediction sets, FPR budget)
 - Uncertainty-aware human triage (`triageAnalysis`, `rankForReview`)
 - PSI/KS feature drift monitoring (`auditFeatureDrift`)
@@ -47,9 +47,10 @@ Includes:
 - Trust-weighted item integrity
 - Co-review graph detection with label propagation and a FRAUDAR-inspired peel
 
-Model artifacts are versioned JSON. The baseline weights live in
-`src/model/baseline.json`; generated evidence, feature statistics and conformal
-quantiles live in `src/model/calibration.json`.
+Model artifacts are versioned JSON. The default runtime artifact is
+`src/model/trained.json`; the hand-tuned fallback weights are in
+`src/model/baseline.json` with `HAND_TUNED_MODEL` calibration in
+`src/model/calibration.json`.
 
 See the repository [README](../../README.md),
 [ENGINE.md](../../docs/ENGINE.md) and [DETECTORS.md](../../docs/DETECTORS.md).

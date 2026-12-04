@@ -6,7 +6,7 @@ import { type Entitlements, type LicenseStatus, resolveLicense } from './license
 import type { Store } from './store';
 import { createStore } from './store';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.3.1';
 
 export interface CreateRevlyraOptions {
   cwd?: string;

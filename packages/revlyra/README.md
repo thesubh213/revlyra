@@ -37,7 +37,7 @@ Features:
 - Files, SQLite, Postgres, MySQL, MongoDB, and REST sources (read-only)
 - Media hashing (optional `sharp`), safe URL fetching, EXIF checks
 - Background jobs: scan, bulk ingest, campaigns, integrity, retention
-- Stacked risk model, learned evidence fusion, conformal risk control,
+- Max-union risk model, learned evidence fusion, conformal risk control,
   uncertainty-aware triage, and drift monitoring through `@revlyra/core`
 - Tenant API keys, scopes, admin API, signed webhooks, audit chain
 - Ed25519 licenses, dev keys, online leases, entitlement gates

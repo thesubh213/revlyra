@@ -226,7 +226,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
 
   app.get('/v1/version', async () => ({
     server: deps.version,
-    core: '0.3.0',
+    core: '0.3.1',
     model: service.getModel().version,
     policy: service.getPolicy().version,
   }));

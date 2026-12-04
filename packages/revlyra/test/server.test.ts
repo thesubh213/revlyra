@@ -113,6 +113,18 @@ describe('http api', () => {
     expect(second.statusCode).toBe(200);
     expect(second.json().score).toBeGreaterThan(0.9);
     expect(second.json().decision).toMatch(/hold|escalate/u);
+
+    const detail = await app.inject({
+      method: 'GET',
+      url: `/v1/reviews/${second.json().reviewId}`,
+      headers: auth(),
+    });
+    expect(detail.statusCode).toBe(200);
+    const stored = detail.json().result;
+    expect(stored.conformal.predictionSet.length).toBeGreaterThan(0);
+    expect(stored.triage.band).toMatch(/routine|watch|review|urgent/u);
+    expect(Array.isArray(stored.contributions)).toBe(true);
+    expect(stored.evidence.applied).toBe(true);
   });
 
   it('returns validation errors for malformed reviews', async () => {

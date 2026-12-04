@@ -8,17 +8,18 @@ FastAPI + SQLite + a trained, calibrated model artifact under `app/model/`.
 backend/
   app/
     engine/        normalize → evasion → features → detectors → fusion
-                   → stacked model → conformal control → triage → explanations
+                   → max-union model → conformal control → triage → explanations
                    (model.py, evidence.py, conformal.py, triage.py, monitor.py)
     dataset/       combinatorial fixture generator + type catalog
-    model/         trained artifacts (weights, trees, stack, isotonic calibration,
-                   evidence LLRs, feature stats, conformal quantiles, metrics)
+    model/         trained artifacts (weights, trees, stack diagnostics,
+                   isotonic calibration, evidence LLRs, feature stats,
+                   conformal quantiles, metrics)
     api/           HTTP routes (reviews, triage, model evaluation, drift)
     store.py       SQLite persistence and dashboard aggregations
     static/        light-mode console (vanilla HTML/CSS/JS, no build)
     main.py        FastAPI app factory
   scripts/
-    train.py             generate data → train → stack → calibrate → conformal
+    train.py             generate data → train → union → calibrate → conformal
                          → evaluate → export
     inspect_types.py     verify every fixture type emits its expected reason codes
   artifacts/datasets/    generated presentation set, test set, manifest (gitignored)
@@ -66,8 +67,9 @@ python scripts/train.py                # full run, 32k / 4.5k / 4.5k
 
 The shipped artifact is `app/model/artifacts/revlyra-risk-v3.json`:
 
-- **Stacked ensemble**: L2 logistic regression + 150 gradient-boosted trees
-  (depth 3, learning rate 0.06), combined by a logistic meta-learner.
+- **Max-union ensemble**: L2 logistic regression + 150 gradient-boosted trees
+  (depth 3, learning rate 0.06), unioned with `max` and isotonic-calibrated.
+  The artifact also records the logistic-stack diagnostics for audit.
 - **Isotonic calibration** fitted on a validation split, exported as knots.
 - **Learned evidence**: per-reason-code log-likelihood ratios with Beta(1,1)
   shrinkage over 50 codes.
@@ -79,22 +81,22 @@ The shipped artifact is `app/model/artifacts/revlyra-risk-v3.json`:
   can load the same artifact without a scaler.
 - Held-out test split is never used for fitting, model selection or calibration.
 - Metrics and curves: `revlyra-risk-v3.evaluation.json`; full training report:
-  `revlyra-risk-v3.training.json`; baseline calibration:
+  `revlyra-risk-v3.training.json`; fallback calibration:
   `revlyra-calibration.json`.
 
 Current held-out result (32k train, 4.5k validation, 4.5k test):
 
-| Metric | Stacked | Hand-tuned fallback |
+| Metric | Union | Hand-tuned fallback |
 | --- | ---: | ---: |
-| Model F1 | 0.9932 | 0.8236 |
-| Model ROC-AUC | 0.9999 | 0.8945 |
-| Model PR-AUC | 0.9998 | 0.9107 |
-| Model FPR | 0.24% | 1.88% |
-| Model ECE | 0.0016 | 0.1300 |
-| Engine F1 @ 0.75 | 0.9901 | 0.8280 |
-| Engine recall @ 0.75 | 98.09% | 70.86% |
-| Engine FPR @ 0.75 | 0.04% | 0.24% |
-| Conformal FPR (α 5%) | 4.99% | — |
+| Model F1 | 0.9925 | 0.8181 |
+| Model ROC-AUC | 0.9996 | 0.8921 |
+| Model PR-AUC | 0.9992 | 0.9085 |
+| Model FPR | 0.40% | 1.96% |
+| Model ECE | 0.0016 | 0.1575 |
+| Engine F1 @ 0.75 | 0.9868 | 0.8344 |
+| Engine recall @ 0.75 | 97.49% | 72.02% |
+| Engine FPR @ 0.75 | 0.08% | 0.48% |
+| Conformal FPR (α 5%) | 4.67% | — |
 | Conformal recall | 100% | — |
 | Hard-attack recall | 100% | — |
 

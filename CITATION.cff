@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Revlyra in research or evaluation, cite this repository."
 title: "Revlyra: self-hosted review integrity engine"
-version: 0.3.0
+version: 0.3.1
 date-released: 2026-12-04
 authors:
   - name: "Revlyra contributors"
@@ -10,7 +10,7 @@ url: "https://github.com/thesubh213/revlyra"
 abstract: >-
   Revlyra scores reviews for manipulation risk with calibrated, explainable
   signals. It combines independent detectors, learned evidence fusion, a
-  stacked logistic/gradient-boosted model, isotonic calibration, and
+  stacked logistic/gradient-boosted union model, isotonic calibration, and
   split-conformal risk control. It is self-hosted and reads review data
   read-only.
 keywords:

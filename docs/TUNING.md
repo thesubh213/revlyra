@@ -97,13 +97,13 @@ before tuning score-level calibration.
 
 ## Model artifact
 
-The v3 artifact carries four learned components:
+The v3 artifact carries four learned components plus diagnostics:
 
 ```json
 {
   "version": "2026.12.1",
   "featureSpecVersion": "1.3.0",
-  "kind": "stack",
+  "kind": "max-ensemble",
   "intercept": -3.1,
   "weights": { "text.exactDup": 3.2, "beh.velocity": 1.2, "...": 0 },
   "trees": { "learningRate": 0.06, "init": 0, "features": ["..."], "trees": [[...]] },
@@ -124,9 +124,15 @@ The v3 artifact carries four learned components:
 }
 ```
 
+`kind: "max-ensemble"` means the deployed probability is
+`max(p_linear, p_trees)` before isotonic calibration. The `stack` block is
+diagnostic only. The same artifact is copied to
+`packages/core/src/model/trained.json` so the Node runtime serves the identical
+model.
+
 Set `REVLYRA_MODEL_PATH=./model.json`. Retrain offline with
-`backend/scripts/train.py`; it writes the artifact, evaluation report, baseline
-calibration payload and TypeScript baseline calibration file. Validate on
+`backend/scripts/train.py`; it writes the artifact, evaluation report, fallback
+calibration payload and TypeScript trained artifact. Validate on
 reviewer-disjoint splits and never fit on unverified feedback.
 
 ## Conformal calibration
@@ -137,7 +143,7 @@ reviewer-disjoint splits and never fit on unverified feedback.
 - If abstentions overwhelm the queue, raise `alpha` slightly (e.g. 0.1) or
   triage the abstentions separately. If too many false positives reach users,
   lower `alpha`.
-- The synthetic held-out split measures 4.99% FPR at a 5% target. Treat that as
+- The synthetic held-out split measures 4.67% FPR at a 5% target. Treat that as
   a lower bound on variability, not a guarantee for your traffic.
 
 ## Queue triage

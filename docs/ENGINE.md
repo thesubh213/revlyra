@@ -12,7 +12,7 @@ to tune, audit, or replace parts of the system.
 | Detectors         | TS + Python | Independent evidence emitters, 50 stable reason codes |
 | Family fusion     | TS + Python | Policy prior over signal families                     |
 | Learned evidence  | TS + Python | Per-code log-likelihood ratios from labelled data     |
-| Risk model        | TS + Python | Stacked logistic + gradient-boosted trees             |
+| Risk model        | TS + Python | Max-union logistic + gradient-boosted trees           |
 | Calibration       | TS + Python | Isotonic probability calibration                      |
 | Conformal control | TS + Python | Distribution-free FPR/FNR budgets and abstention      |
 | Triage            | TS + Python | Human-review priority from uncertainty                |
@@ -24,7 +24,7 @@ runtime.
 
 ## 2. Features
 
-130 engineered features, all finite floats, grouped by prefix:
+129 engineered features, all finite floats, grouped by prefix:
 - `text.*` — length, specificity, genericness, promo density, sentiment/rating
   gap, LLM-style, duplication, obfuscation, evasion.
 - `beh.*` — account age, velocity, rating deviation, entropy, five-star ratio,
@@ -89,12 +89,13 @@ codes with support below 30 are ignored, and the LLR itself is clipped to
 data-programming label models, with hard shrinkage for low support.
 
 Generated artifact: `backend/app/model/artifacts/revlyra-risk-v3.json`
-(`evidence` block). The TypeScript baseline reads
-`packages/core/src/model/calibration.json`.
+(`evidence` block). The default TypeScript artifact
+(`packages/core/src/model/trained.json`) is the same file; the fallback
+hand-tuned calibration lives in `packages/core/src/model/calibration.json`.
 
 ## 4. Risk model
 
-The current model is a **stack** of two base learners:
+The current model is a **union** of two base learners:
 1. **L2 logistic regression** over standardized features. It is monotonic,
    stable, and cheap to explain. A grid selects `C` and class weighting on
    validation PR-AUC.
@@ -102,38 +103,45 @@ The current model is a **stack** of two base learners:
    rate 0.06, subsample 0.9. Trees capture interactions the linear model
    cannot (e.g. new account × device reuse × burst).
 
-A logistic meta-learner combines the two base logits:
+The deployed probability is the conservative union:
 
 ```
-p_stack = sigmoid( b + w_linear × logit(p_linear) + w_tree × logit(p_tree) )
+p_union = max(p_linear, p_trees)
 ```
 
-The exported artifact stores the linear weights, a flat JSON tree ensemble
-(`feature`, `threshold`, `left`, `right`, `value`), and the meta weights. Both
-runtimes walk the flat trees iteratively — no recursion, no native dependency.
+Why max rather than a learned stack? On the synthetic corpus the two bases fail
+on different patterns: the tree base catches context-heavy attacks the linear
+base scores near zero, while the linear base catches cases where a tree split
+is over-specific. A logistic stack fitted on one generator learned to trust the
+linear model too much and dropped recall on the independent research corpus. The
+union is a worst-case-safe fusion; isotonic calibration and threshold tuning
+restore probability semantics. The artifact still records the stack diagnostics
+(`stack` block and `evaluation.ensemble`) for audit.
 
-The selected base is chosen on validation PR-AUC and reported in
-`evaluation.ensemble`. Training verifies the exported tree ensemble against
-sklearn predictions (max parity error < 1e-5) before writing the artifact.
+Both runtimes walk the flat tree ensemble iteratively — no recursion, no native
+dependency. Training verifies the exported trees against sklearn predictions
+(max parity error < 1e-5) before writing the artifact. The TypeScript package
+ships the same trained artifact as `packages/core/src/model/trained.json`; the
+old hand-tuned linear artifact remains available as `HAND_TUNED_MODEL`.
 
 ### Calibration
 
 Predicted probabilities are isotonic-calibrated on the validation split. The
 artifact stores monotone knots; both runtimes clamp outside the knot range.
-`metrics.calibrationStatus` is now `1 - ECE`, not ROC-AUC.
+`metrics.calibrationStatus` is `1 - ECE`, not ROC-AUC.
 
 ### Contributions
 
-For the linear part, per-review contributions are exact:
+For the linear base, per-review contributions are exact:
 
 ```
 contribution_i = weight_i × (value_i - trainingMean_i)
 ```
 
 They are sorted by absolute value and exposed as `result.contributions` (top 8
-by default). For a stacked model this explains the linear component; tree
-interactions are represented through the ensemble but are not decomposed into
-per-feature Shapley values.
+by default). This explains the linear component; tree interactions are
+represented through the union but are not decomposed into per-feature Shapley
+values.
 
 ## 5. Split-conformal risk control
 
@@ -154,7 +162,7 @@ Policy defaults: `alpha = 0.05`, `vetoAutoRemove = true`,
 `minCalibrationSize = 100`. If the prediction set still contains `clean`, an
 auto-removal is vetoed and escalated to a human instead.
 
-Measured on the held-out synthetic split: **FPR 4.99% at a 5% target**, recall
+Measured on the held-out synthetic split: **FPR 4.67% at a 5% target**, recall
 100%, abstain 0%. Saturated synthetic scores leave little overlap, so the
 abstain rate is unrealistically low; real traffic will produce a larger
 uncertain middle.
@@ -234,27 +242,28 @@ python scripts/train.py                        # full 32k / 4.5k / 4.5k
 
 Artifacts:
 
-| File                                               | Contents                                                                     |
-| -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `backend/app/model/artifacts/revlyra-risk-v3.json` | weights, trees, stack, calibration, feature stats, evidence, conformal       |
-| `...revlyra-risk-v3.evaluation.json`               | held-out metrics, curves, per-type recall, hard slice, conformal diagnostics |
-| `...revlyra-risk-v3.training.json`                 | feature importance, candidates, recipe, environment                          |
-| `...revlyra-calibration.json`                      | baseline-runtime evidence + conformal                                        |
-| `packages/core/src/model/calibration.json`         | same payload for the TypeScript baseline                                     |
+| File                                               | Contents                                                                           |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `backend/app/model/artifacts/revlyra-risk-v3.json` | weights, trees, stack diagnostics, calibration, feature stats, evidence, conformal |
+| `...revlyra-risk-v3.evaluation.json`               | held-out metrics, curves, per-type recall, hard slice, conformal diagnostics       |
+| `...revlyra-risk-v3.training.json`                 | feature importance, candidates, recipe, environment                                |
+| `...revlyra-calibration.json`                      | hand-tuned fallback evidence + conformal                                           |
+| `packages/core/src/model/trained.json`             | default TypeScript artifact (same trained model)                                   |
+| `packages/core/src/model/calibration.json`         | fallback-runtime evidence + conformal                                              |
 
 Current held-out result (synthetic, 4,500 cases):
 
-| Metric    |  Stack | Fallback |
+| Metric    |  Union | Fallback |
 | --------- | -----: | -------: |
-| F1        | 0.9932 |   0.8236 |
-| Recall    | 0.9895 |   0.7166 |
-| Precision | 0.9970 |   0.9682 |
-| FPR       | 0.0024 |   0.0188 |
-| ROC-AUC   | 0.9999 |   0.8945 |
-| PR-AUC    | 0.9998 |   0.9107 |
-| ECE       | 0.0016 |   0.1300 |
+| F1        | 0.9925 |   0.8181 |
+| Recall    | 0.9900 |   0.7091 |
+| Precision | 0.9950 |   0.9665 |
+| FPR       | 0.0040 |   0.0196 |
+| ROC-AUC   | 0.9996 |   0.8921 |
+| PR-AUC    | 0.9992 |   0.9085 |
+| ECE       | 0.0016 |   0.1575 |
 
-Engine at 0.75: F1 0.9901, recall 0.9809, precision 0.9995, FPR 0.04%.
+Engine at 0.75: F1 0.9868, recall 0.9749, precision 0.9990, FPR 0.08%.
 Hard-attack recall (obfuscated, generated-style, paraphrase): 1.0 on 243 cases.
 
 The eval gate is deliberately stricter than raw accuracy: every fixture type
@@ -262,22 +271,43 @@ must emit its expected reason code (≥90% match), safety reports must route and
 never auto-remove, and the engine must beat the fallback on F1 at the same
 threshold.
 
+### Cross-runtime parity
+
+The same trained artifact ships to both runtimes. A parity harness checks that
+feature extraction and scoring agree:
+
+```bash
+node research/parity/dump-corpus-ts.mjs
+cd backend && python ../research/parity/dump_corpus_py.py && cd ..
+node research/parity/compare-corpus.mjs
+```
+
+The current run covers 149 synthetic cases: **zero cases with a score delta
+above 0.05**. Features that are deliberately excluded from training
+(`temp.submittedAgeDays`, `meta.languageConfidence`) may still differ; they do
+not enter the model. A four-case feature diff report is also available via
+`dump-ts.mjs`, `dump_py.py`, and `compare.mjs`.
+
 ## 10. What is proprietary here
 
 The individual techniques are published; the composition is Revlyra-specific.
-Four pieces are worth naming because they recur across the codebase:
+Five pieces are worth naming because they recur across the codebase:
 1. **Revlyra Evidence Fusion (REF).** Detector families keep a policy prior,
    but the fused score also receives learned per-code LLRs with hard shrinkage
    and confidence weighting. This preserves the auditability of family weights
    while letting labelled data correct them.
-2. **Dual-gate risk control.** A review must pass both the point-score policy
+2. **Worst-case union ensemble.** The logistic and tree bases are unioned with
+   `max`, then calibrated. This is deliberately conservative: a pattern caught
+   by either base cannot be lost by the ensemble, and threshold tuning controls
+   the false-positive budget.
+3. **Dual-gate risk control.** A review must pass both the point-score policy
    and the conformal prediction set before any automatic removal. The second
    gate is distribution-free and can only make the system more conservative.
-3. **Information-value triage.** The human queue is ordered by expected decision
+4. **Information-value triage.** The human queue is ordered by expected decision
    value (boundary, entropy, disagreement, abstention, safety), not by risk
    alone. This is what makes abstention operationally useful instead of just a
    reported statistic.
-4. **Parity-first artifacts.** Weights, tree ensembles, calibration knots,
+5. **Parity-first artifacts.** Weights, tree ensembles, calibration knots,
    evidence LLRs, feature quantiles, and conformal scores live in one portable
    JSON artifact consumed identically by TypeScript and Python. A model can be
    trained in Python and served at the edge in Node without a translation layer.

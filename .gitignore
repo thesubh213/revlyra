@@ -30,3 +30,10 @@ __pycache__/
 .pytest_cache/
 backend/var/
 backend/artifacts/datasets/
+
+# Generated parity outputs (inputs and harness are tracked)
+research/parity/ts.json
+research/parity/py.json
+research/parity/corpus-cases.json
+research/parity/corpus-ts.json
+research/parity/corpus-py.json

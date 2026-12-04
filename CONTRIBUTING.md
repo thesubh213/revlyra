@@ -35,6 +35,14 @@ python scripts/inspect_types.py --per-type 8
 python scripts/train.py --quick
 ```
 
+Cross-runtime parity (after `pnpm build`):
+
+```bash
+node research/parity/dump-corpus-ts.mjs
+cd backend && python ../research/parity/dump_corpus_py.py && cd ..
+node research/parity/compare-corpus.mjs
+```
+
 ## Ground rules
 
 1. **Reason codes are an API contract.** Codes in `packages/core/src/codes.ts`

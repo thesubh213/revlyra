@@ -1,6 +1,7 @@
 # Revlyra
 
 [![CI](https://github.com/thesubh213/revlyra/actions/workflows/ci.yml/badge.svg)](https://github.com/thesubh213/revlyra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/thesubh213/revlyra)](https://github.com/thesubh213/revlyra/releases)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.13-339933)
 [![Contributing](https://img.shields.io/badge/contributing-guide-8A2BE2)](CONTRIBUTING.md)
 
@@ -15,16 +16,16 @@ detector catches every coordinated campaign. See
 
 ---
 
-## What's new in 0.3
+## What's new in 0.3.1
 
 This release is an engine upgrade, not a UI refresh.
-- **Stacked risk model.** A logistic base model and a 150-tree
-  gradient-boosted ensemble are combined by a logistic meta-learner, then
-  isotonic-calibrated. On the bundled held-out split: **F1 0.9932, recall
-  0.9895, FPR 0.24%, ROC-AUC 0.9999** — versus F1 0.8236 for the previous
+- **Union risk model.** A logistic base model and a 150-tree
+  gradient-boosted ensemble are combined by a conservative max-union rule,
+  then isotonic-calibrated. On the bundled held-out split: **F1 0.9925, recall
+  0.9900, FPR 0.40%, ROC-AUC 0.9996** — versus F1 0.8181 for the previous
   hand-tuned fallback.
 - **Split-conformal risk control.** The engine reports empirical p-values and a
-  prediction set for every review. A measured **4.99% FPR at a 5% target**,
+  prediction set for every review. A measured **4.67% FPR at a 5% target**,
   with auto-removal vetoed whenever `clean` cannot be excluded.
 - **Learned evidence fusion.** Per-reason-code log-likelihood ratios are fitted
   from labelled data with Beta shrinkage, so detector reliability is learned
@@ -38,7 +39,7 @@ This release is an engine upgrade, not a UI refresh.
 - **Evasion detection.** Leetspeak, letter spacing, bidi controls, zero-width
   characters, and homoglyphs produce `TEXT_EVASION_ATTEMPT` and new model
   features. Three new adversarial fixture types cover them.
-- **47 fixture types, 50 reason codes, 130 model features**, all covered by the
+- **47 fixture types, 50 reason codes, 129 model features**, all covered by the
   reason-code integrity gate.
 
 Full details and caveats: [docs/ENGINE.md](docs/ENGINE.md) and
@@ -137,7 +138,8 @@ Three properties matter more than any single detector:
    decision.
 2. **Fusion is learned, not hand-weighted only.** Family weights are a policy
    prior; per-code log-likelihood ratios are fitted from labelled data; the
-   model is a stacked ensemble; the final probability is isotonic-calibrated.
+   model is a union of a logistic and a tree ensemble; the final probability is
+   isotonic-calibrated.
 3. **Uncertainty is explicit.** Conformal p-values bound the false-positive
    rate without distributional assumptions, and triage sends ambiguous reviews
    to humans instead of guessing.
@@ -172,18 +174,18 @@ Three properties matter more than any single detector:
 Backend model `2026.12.1`, feature spec `1.3.0`. Trained on 32,000 synthetic
 cases, validated on 4,500, evaluated once on 4,500 held-out cases.
 
-| Metric              | Stacked model | Hand-tuned fallback |
-| ------------------- | ------------: | ------------------: |
-| F1                  |    **0.9932** |              0.8236 |
-| Recall              |    **0.9895** |              0.7166 |
-| Precision           |    **0.9970** |              0.9682 |
-| False-positive rate |     **0.24%** |               1.88% |
-| ROC-AUC             |    **0.9999** |              0.8945 |
-| Brier               |    **0.0043** |              0.1326 |
-| ECE                 |    **0.0016** |              0.1300 |
+| Metric              | Union model | Hand-tuned fallback |
+| ------------------- | ----------: | ------------------: |
+| F1                  |  **0.9925** |              0.8181 |
+| Recall              |  **0.9900** |              0.7091 |
+| Precision           |  **0.9950** |              0.9665 |
+| False-positive rate |   **0.40%** |               1.96% |
+| ROC-AUC             |  **0.9996** |              0.8921 |
+| Brier               |  **0.0053** |              0.1474 |
+| ECE                 |  **0.0016** |              0.1575 |
 
 Full engine (detectors + fusion + model) at the 0.75 hold threshold: **F1
-0.9901, recall 0.9809, FPR 0.04%**. Conformal at `alpha = 0.05`: **4.99% FPR,
+0.9868, recall 0.9749, FPR 0.08%**. Conformal at `alpha = 0.05`: **4.67% FPR,
 100% recall**.
 
 > **These numbers are synthetic.** The fixture generator deliberately makes

@@ -831,7 +831,7 @@ async function renderModel() {
     ${pageHead(
       `Model / ${esc(model.version)} / Feature spec ${esc(model.featureSpecVersion)}`,
       "Model card.",
-      `${esc(model.algorithm || "stacked ensemble")} over ${num(model.training?.features || model.featureCount)} engineered features, calibrated on ${num(evaluation.dataset.validation)} validation reviews. The ${num(evaluation.dataset.test)} held-out reviews were not used for fitting, selection or calibration.`,
+      `${esc(model.algorithm || "max-union ensemble")} over ${num(model.training?.features || model.featureCount)} engineered features, calibrated on ${num(evaluation.dataset.validation)} validation reviews. The ${num(evaluation.dataset.test)} held-out reviews were not used for fitting, selection or calibration.`,
       `<button class="btn btn-sm" data-action="refresh">Refresh</button>`,
     )}
     ${statStrip([
@@ -863,9 +863,9 @@ async function renderModel() {
         <div class="panel-head"><div><h2 class="panel-title">Training recipe</h2><p class="panel-note">One model, one held-out split, one FPR budget.</p></div></div>
         <div class="panel-body">
           <dl class="spec-list">
-            <dt>Algorithm</dt><dd>${esc(model.algorithm || "stacked ensemble")}</dd>
+            <dt>Algorithm</dt><dd>${esc(model.algorithm || "max-union ensemble")}</dd>
             <dt>Base models</dt><dd>L2 logistic + gradient-boosted trees</dd>
-            <dt>Stack weights</dt><dd>${ensemble.stack ? `linear ${fixed(ensemble.stack.linearWeight, 2)} / tree ${fixed(ensemble.stack.treeWeight, 2)}` : "—"}</dd>
+            <dt>Stack diagnostics</dt><dd>${ensemble.stack ? `linear ${fixed(ensemble.stack.linearWeight, 2)} / tree ${fixed(ensemble.stack.treeWeight, 2)}` : "—"}</dd>
             <dt>Regularization C</dt><dd>${esc(evaluation.selection?.selected?.C ?? "—")}</dd>
             <dt>Class weighting</dt><dd>${esc(evaluation.selection?.selected?.classWeight ?? "none")}</dd>
             <dt>Calibration</dt><dd>Isotonic / ${num(model.calibration?.knots?.length || 0)} knots</dd>

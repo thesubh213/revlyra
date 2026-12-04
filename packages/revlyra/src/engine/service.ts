@@ -324,10 +324,9 @@ export class ReviewService {
     const sourceId = input.sourceId ?? 'api';
     const existing = await this.store.findReviewByExternal(tenantId, sourceId, reviewHmac);
     if (existing && existing.analysisHash === analysisHash && existing.score !== null) {
-      const signals = await this.store.getSignals(existing.id);
       return {
         review: existing,
-        result: this.rebuildResult(existing, signals),
+        result: await this.recomputeResult(existing),
         ...(mediaWarnings.length > 0 ? { mediaWarnings } : {}),
       };
     }
@@ -525,6 +524,14 @@ export class ReviewService {
     };
   }
 
+  async recomputeResult(review: ReviewRecord): Promise<AnalysisResult> {
+    const prepared = await prepareAnalysisContext(this.store, this.config, review);
+    return analyzeReview(prepared.canonical, prepared.analysis, {
+      policy: this.policy,
+      model: this.model,
+    });
+  }
+
   async getResult(
     tenantId: string,
     reviewId: string,
@@ -536,7 +543,11 @@ export class ReviewService {
     const review = await this.store.getReview(tenantId, reviewId);
     if (!review) return null;
     const signals = await this.store.getSignals(reviewId);
-    return { review, signals, result: this.rebuildResult(review, signals) };
+    return {
+      review,
+      signals,
+      result: await this.recomputeResult(review),
+    };
   }
 
   private async resolveItem(tenantId: string, identifier: string) {
