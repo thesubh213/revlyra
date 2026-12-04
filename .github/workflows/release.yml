@@ -43,6 +43,13 @@ jobs:
       - run: pnpm build
       - name: Synthetic evaluation gate
         run: pnpm eval
+      - name: Cross-runtime parity gate
+        run: |
+          node research/parity/dump-corpus-ts.mjs
+          cd backend
+          python ../research/parity/dump_corpus_py.py
+          cd ..
+          node research/parity/compare-corpus.mjs
 
   verify-backend:
     name: verify Python backend

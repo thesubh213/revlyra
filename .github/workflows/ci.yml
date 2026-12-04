@@ -85,6 +85,35 @@ jobs:
           node -e "const m=require('revlyra');if(!m.createRevlyra)process.exit(1)"
           node node_modules/revlyra/dist/cli/index.js --help
 
+  parity:
+    name: cross-runtime parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile || {
+            echo "Install failed (transient package downloads), retrying"
+            pnpm install --frozen-lockfile
+          }
+      - run: pnpm build
+      - name: Dump TypeScript features and scores
+        run: node research/parity/dump-corpus-ts.mjs
+      - name: Dump Python features and scores
+        working-directory: backend
+        run: python ../research/parity/dump_corpus_py.py
+      - name: Compare runtimes
+        run: node research/parity/compare-corpus.mjs
+
   backend:
     name: backend (python, model + fixtures)
     runs-on: ubuntu-latest
