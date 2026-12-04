@@ -255,7 +255,7 @@ Current held-out result (synthetic, 4,500 cases):
 | ECE       | 0.0016 |   0.1300 |
 
 Engine at 0.75: F1 0.9901, recall 0.9809, precision 0.9995, FPR 0.04%.
-Hard-attack recall (obfuscated, generated-style, paraphrase): 1.0 on 47 cases.
+Hard-attack recall (obfuscated, generated-style, paraphrase): 1.0 on 243 cases.
 
 The eval gate is deliberately stricter than raw accuracy: every fixture type
 must emit its expected reason code (≥90% match), safety reports must route and
