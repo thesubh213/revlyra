@@ -97,7 +97,7 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000>. The first start seeds 500 demo reviews covering
+Open <http://127.0.0.1:8000>. The first start seeds 515 demo reviews covering
 all 47 fixture types. Useful pages:
 
 | Page     | What it shows                                                  |

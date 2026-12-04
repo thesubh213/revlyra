@@ -50,7 +50,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 Open <http://127.0.0.1:8000>. On first start the service creates
 `var/revlyra.db` and seeds the demo queue from
-`artifacts/datasets/presentation.json` (all 47 supported types, 500 reviews).
+`artifacts/datasets/presentation.json` (all 47 supported types, 515 reviews).
 The API docs are at `/docs`.
 
 Verified commands:

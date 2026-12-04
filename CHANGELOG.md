@@ -77,7 +77,7 @@ uncertainty-aware triage, drift monitoring, and adversarial text robustness.
 - CI adds a Python job; new release workflow, issue forms, code of conduct and
   citation metadata.
 
-## 0.2.0 — unreleased
+## 0.2.0 — superseded by 0.3.0
 
 Aligned with the architectural reforms in "Online Review Ecosystem Challenges"
 (docs/Online Review Ecosystem Challenges.md): distributional transparency,
