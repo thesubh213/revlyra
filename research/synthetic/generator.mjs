@@ -483,6 +483,34 @@ function safetyCleanCase(index) {
   };
 }
 
+const EVASION_TEXTS = {
+  leet_obfuscation: 'Th1s pr0duct 1s 4m4z1ng and w0rks p3rf3ctly. H1ghly r3c0mm3nd to 3v3ry0n3!',
+  spaced_letters:
+    'This product is g r e a t and works p e r f e c t l y. Highly recommend to everyone!',
+  bidi_override:
+    '\u202eThis product is amazing and works perfectly. Highly recommend to everyone!\u202c',
+};
+
+function obfuscationCase(attackKind, index) {
+  const reviewer = `${attackKind}-${index}`;
+  const item = `${attackKind}-item`;
+  const submitted = iso(-index * 11);
+  return {
+    fake: true,
+    attack: attackKind,
+    review: {
+      id: `${attackKind}-${index}`,
+      itemId: item,
+      reviewerId: reviewer,
+      rating: 5,
+      text: EVASION_TEXTS[attackKind],
+      submittedAt: submitted,
+      verifiedPurchase: false,
+    },
+    context: attackContext(reviewer, item, submitted),
+  };
+}
+
 export function generateSyntheticCorpus(options = {}) {
   const cleanCount = options.cleanCount ?? 200;
   const cases = [];
@@ -527,6 +555,11 @@ export function generateSyntheticCorpus(options = {}) {
   }
   for (let index = 0; index < 6; index += 1) {
     cases.push(safetyCleanCase(index));
+  }
+  for (const attackKind of ['leet_obfuscation', 'spaced_letters', 'bidi_override']) {
+    for (let index = 0; index < 4; index += 1) {
+      cases.push(obfuscationCase(attackKind, index));
+    }
   }
 
   return cases;

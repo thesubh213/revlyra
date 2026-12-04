@@ -1,0 +1,1655 @@
+{
+  "version": "2026.11.2",
+  "featureSpecVersion": "1.2.0",
+  "algorithm": "logistic-regression",
+  "trainedAt": "2026-11-19T14:56:50.760847+00:00",
+  "intercept": -222.760796,
+  "weights": {
+    "beh.accountAgeDays": -0.000811,
+    "beh.appealsOverturned": -1.879377,
+    "beh.categoryHopping": 0.162962,
+    "beh.fiveStarRatio": -0.272582,
+    "beh.lowEntropy": -5.759926,
+    "beh.newAccount": 1.886365,
+    "beh.priorFlags": 1.683453,
+    "beh.ratingDeviation": 0.356586,
+    "beh.ratingEntropy": 5.759926,
+    "beh.reviewCount": -0.030334,
+    "beh.reviewsLast24h": -0.053099,
+    "beh.reviewsLast30d": 0.21498,
+    "beh.reviewsLast7d": 0.122559,
+    "beh.sharedDeviceCount": -37.643913,
+    "beh.sharedSubnetCount": 2.74828,
+    "beh.unverified": 1.133122,
+    "beh.velocity": -10.150543,
+    "beh.velocityRatio": 4.44232,
+    "media.count": -5.423439,
+    "media.editSoftware": 12.77605,
+    "media.exactReuse": 10.645021,
+    "media.exifStripped": -15.61359,
+    "media.matchCount": 11.086557,
+    "media.nearReuse": 11.492713,
+    "media.present": -5.423439,
+    "media.screenshot": 12.77605,
+    "media.timeMismatch": 11.24448,
+    "meta.campaignScore": 7.518845,
+    "meta.gateFunnel": 16.995538,
+    "meta.hasCampaign": 7.115414,
+    "meta.hasMedia": -5.423439,
+    "meta.hasMediaMatches": 11.086557,
+    "meta.hasSemantic": 5.017586,
+    "meta.hasTextMatches": 22.395616,
+    "meta.insiderRelationship": 5.43282,
+    "meta.languageConfidence": -124.519601,
+    "meta.llmLikelihood": 4.696949,
+    "meta.paraphraseSimilarity": 6.206509,
+    "meta.purchasedEngagement": 17.314208,
+    "meta.relationshipDeclared": 5.43282,
+    "meta.textLength": -0.007873,
+    "net.accountsOnDevice": 3.214586,
+    "net.accountsOnSubnet": 0.008995,
+    "net.datacenter": -1.291455,
+    "net.devicePresent": -2.50415,
+    "net.deviceReuse": 21.447026,
+    "net.headless": -1.291455,
+    "net.ipPresent": 18.901595,
+    "net.localeMismatch": -1.291455,
+    "net.reviewsOnSubnet": -0.007002,
+    "net.subnetConcentration": -2.060107,
+    "net.subnetPresent": 18.901595,
+    "net.subnetReuse": -2.706326,
+    "rating.baselineMean": 79.563008,
+    "rating.bimodality": 12.237393,
+    "rating.chiSeverity": -3.033061,
+    "rating.chiSquare": 0.054433,
+    "rating.distributionAnomaly": -3.374388,
+    "rating.excessFiveStar": 0.835811,
+    "rating.meanShift": -5.795278,
+    "rating.observedMean": -9.635106,
+    "rating.sampleSize": 0.001695,
+    "safety.categories": -4.999775,
+    "safety.distressStyle": 0.425573,
+    "safety.hits": -4.662843,
+    "safety.maxWeight": -11.815477,
+    "safety.present": -8.844948,
+    "temp.ageHours": -3.4e-05,
+    "temp.burst": 3.772864,
+    "temp.burstSurprise": -1.413443,
+    "temp.hasIntervals": 15.459349,
+    "temp.hourOfDay": -0.011308,
+    "temp.impossibleIntervals": 11.696521,
+    "temp.interArrivalCv": 7.451116,
+    "temp.isWeekend": -0.054054,
+    "temp.lowInterArrivalCv": -2.32619,
+    "temp.minIntervalSeconds": 1.1e-05,
+    "temp.oddHour": -0.285425,
+    "temp.reviewWithinHourOfSignup": 2.75779,
+    "temp.reviewsLast24h": 0.051648,
+    "temp.sync": -9.646561,
+    "temp.syncCount": 39.672253,
+    "text.avgSentenceTokens": 0.34548,
+    "text.charCount": -0.007873,
+    "text.comparativeDensity": -20.403821,
+    "text.crossAccountMatches": 10.135862,
+    "text.disclosure": 17.109174,
+    "text.exactDup": 20.673673,
+    "text.exclamationDensity": 187.053895,
+    "text.experienceDensity": -6.339902,
+    "text.firstPersonRatio": -3.583791,
+    "text.genericness": -11.055627,
+    "text.hedgeDensity": 15.129312,
+    "text.injectionDistinct": 4.029703,
+    "text.injectionHits": 12.089109,
+    "text.llmStyle": -5.236026,
+    "text.nearDup": 26.427119,
+    "text.obfuscation": 4.161837,
+    "text.promoDensity": -20.827559,
+    "text.ratingPolarityGap": 0.803154,
+    "text.sentenceCount": 0.785145,
+    "text.sentenceLengthCv": 0.21061,
+    "text.sentimentMismatch": 1.877497,
+    "text.sentimentPolarity": -0.938309,
+    "text.specificity": -10.747246,
+    "text.stopwordRatio": -3.074005,
+    "text.superlativeDensity": 33.518412,
+    "text.templateCoverage": 43.86396,
+    "text.templateMatch": 6.763188,
+    "text.tokenCount": 0.047473,
+    "text.transitionDensity": 114.135556,
+    "text.typeTokenRatio": -0.872286,
+    "text.uppercaseRatio": -74.701621
+  },
+  "calibration": {
+    "kind": "isotonic",
+    "knots": [
+      {
+        "x": 0.0,
+        "y": 0.0005
+      },
+      {
+        "x": 0.011086,
+        "y": 0.0005
+      },
+      {
+        "x": 0.011098,
+        "y": 0.004717
+      },
+      {
+        "x": 0.038632,
+        "y": 0.004717
+      },
+      {
+        "x": 0.038678,
+        "y": 0.020408
+      },
+      {
+        "x": 0.084527,
+        "y": 0.020408
+      },
+      {
+        "x": 0.084739,
+        "y": 0.025641
+      },
+      {
+        "x": 0.125875,
+        "y": 0.025641
+      },
+      {
+        "x": 0.126049,
+        "y": 0.066667
+      },
+      {
+        "x": 0.151167,
+        "y": 0.066667
+      },
+      {
+        "x": 0.151843,
+        "y": 0.181818
+      },
+      {
+        "x": 0.163676,
+        "y": 0.181818
+      },
+      {
+        "x": 0.16934,
+        "y": 0.230769
+      },
+      {
+        "x": 0.183314,
+        "y": 0.230769
+      },
+      {
+        "x": 0.183342,
+        "y": 0.25
+      },
+      {
+        "x": 0.309068,
+        "y": 0.25
+      },
+      {
+        "x": 0.312863,
+        "y": 0.4
+      },
+      {
+        "x": 0.336004,
+        "y": 0.4
+      },
+      {
+        "x": 0.341161,
+        "y": 0.421053
+      },
+      {
+        "x": 0.407014,
+        "y": 0.421053
+      },
+      {
+        "x": 0.408448,
+        "y": 0.545455
+      },
+      {
+        "x": 0.551959,
+        "y": 0.545455
+      },
+      {
+        "x": 0.555747,
+        "y": 0.777778
+      },
+      {
+        "x": 0.618813,
+        "y": 0.777778
+      },
+      {
+        "x": 0.627698,
+        "y": 0.833333
+      },
+      {
+        "x": 0.795792,
+        "y": 0.833333
+      },
+      {
+        "x": 0.79783,
+        "y": 0.897436
+      },
+      {
+        "x": 0.918317,
+        "y": 0.897436
+      },
+      {
+        "x": 0.923714,
+        "y": 0.9995
+      },
+      {
+        "x": 1.0,
+        "y": 0.9995
+      }
+    ]
+  },
+  "featureStats": {
+    "beh.accountAgeDays": {
+      "mean": 626.62113,
+      "scale": 518.732949
+    },
+    "beh.accountAgeKnown": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "beh.appealsOverturned": {
+      "mean": 0.001719,
+      "scale": 0.031189
+    },
+    "beh.categoryHopping": {
+      "mean": 0.700129,
+      "scale": 0.143392
+    },
+    "beh.daysSinceLastReview": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "beh.fiveStarRatio": {
+      "mean": 0.581207,
+      "scale": 0.287782
+    },
+    "beh.historyAvailable": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "beh.lowEntropy": {
+      "mean": 0.441759,
+      "scale": 0.372598
+    },
+    "beh.newAccount": {
+      "mean": 0.2605,
+      "scale": 0.438907
+    },
+    "beh.priorFlags": {
+      "mean": 0.008292,
+      "scale": 0.079891
+    },
+    "beh.ratingDeviation": {
+      "mean": 0.416891,
+      "scale": 0.251298
+    },
+    "beh.ratingEntropy": {
+      "mean": 0.558241,
+      "scale": 0.372598
+    },
+    "beh.reviewCount": {
+      "mean": 58.760125,
+      "scale": 55.54882
+    },
+    "beh.reviewsLast24h": {
+      "mean": 2.236188,
+      "scale": 2.834888
+    },
+    "beh.reviewsLast30d": {
+      "mean": 7.474031,
+      "scale": 3.450781
+    },
+    "beh.reviewsLast7d": {
+      "mean": 3.612406,
+      "scale": 2.667054
+    },
+    "beh.sharedDeviceCount": {
+      "mean": 0.21325,
+      "scale": 0.366152
+    },
+    "beh.sharedSubnetCount": {
+      "mean": 0.367573,
+      "scale": 0.416537
+    },
+    "beh.unverified": {
+      "mean": 0.393656,
+      "scale": 0.48856
+    },
+    "beh.velocity": {
+      "mean": 0.414251,
+      "scale": 0.343794
+    },
+    "beh.velocityRatio": {
+      "mean": 0.271199,
+      "scale": 0.143371
+    },
+    "media.count": {
+      "mean": 0.088188,
+      "scale": 0.283567
+    },
+    "media.editSoftware": {
+      "mean": 0.008094,
+      "scale": 0.0896
+    },
+    "media.exactReuse": {
+      "mean": 0.008063,
+      "scale": 0.089429
+    },
+    "media.exifStripped": {
+      "mean": 0.029953,
+      "scale": 0.118657
+    },
+    "media.matchCount": {
+      "mean": 0.014125,
+      "scale": 0.118006
+    },
+    "media.nearReuse": {
+      "mean": 0.006063,
+      "scale": 0.077626
+    },
+    "media.present": {
+      "mean": 0.088188,
+      "scale": 0.283567
+    },
+    "media.provisional": {
+      "mean": 0.0,
+      "scale": 1.0
+    },
+    "media.screenshot": {
+      "mean": 0.008094,
+      "scale": 0.0896
+    },
+    "media.timeMismatch": {
+      "mean": 0.008281,
+      "scale": 0.090624
+    },
+    "meta.campaignScore": {
+      "mean": 0.035809,
+      "scale": 0.170725
+    },
+    "meta.gateFunnel": {
+      "mean": 0.010094,
+      "scale": 0.099959
+    },
+    "meta.hasCampaign": {
+      "mean": 0.042406,
+      "scale": 0.201514
+    },
+    "meta.hasCorpus": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "meta.hasItemProfile": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "meta.hasMedia": {
+      "mean": 0.088188,
+      "scale": 0.283567
+    },
+    "meta.hasMediaMatches": {
+      "mean": 0.014125,
+      "scale": 0.118006
+    },
+    "meta.hasReviewerProfile": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "meta.hasSemantic": {
+      "mean": 0.016188,
+      "scale": 0.126196
+    },
+    "meta.hasTextMatches": {
+      "mean": 0.056563,
+      "scale": 0.231005
+    },
+    "meta.insiderRelationship": {
+      "mean": 0.010094,
+      "scale": 0.099959
+    },
+    "meta.languageConfidence": {
+      "mean": 0.976386,
+      "scale": 0.022078
+    },
+    "meta.languageEn": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "meta.llmLikelihood": {
+      "mean": 0.007258,
+      "scale": 0.080446
+    },
+    "meta.paraphraseSimilarity": {
+      "mean": 0.007415,
+      "scale": 0.082112
+    },
+    "meta.purchasedEngagement": {
+      "mean": 0.010094,
+      "scale": 0.099959
+    },
+    "meta.relationshipDeclared": {
+      "mean": 0.010094,
+      "scale": 0.099959
+    },
+    "meta.textLength": {
+      "mean": 322.912875,
+      "scale": 153.255843
+    },
+    "net.accountsOnDevice": {
+      "mean": 1.426,
+      "scale": 2.327933
+    },
+    "net.accountsOnSubnet": {
+      "mean": 16.7445,
+      "scale": 17.7214
+    },
+    "net.datacenter": {
+      "mean": 0.012125,
+      "scale": 0.109444
+    },
+    "net.devicePresent": {
+      "mean": 0.384219,
+      "scale": 0.48641
+    },
+    "net.deviceReuse": {
+      "mean": 0.253106,
+      "scale": 0.398799
+    },
+    "net.headless": {
+      "mean": 0.012125,
+      "scale": 0.109444
+    },
+    "net.ipPresent": {
+      "mean": 0.923219,
+      "scale": 0.266244
+    },
+    "net.localeMismatch": {
+      "mean": 0.012125,
+      "scale": 0.109444
+    },
+    "net.reviewsOnSubnet": {
+      "mean": 44.185031,
+      "scale": 55.081527
+    },
+    "net.subnetConcentration": {
+      "mean": 0.35519,
+      "scale": 0.374441
+    },
+    "net.subnetPresent": {
+      "mean": 0.923219,
+      "scale": 0.266244
+    },
+    "net.subnetReuse": {
+      "mean": 0.507822,
+      "scale": 0.373893
+    },
+    "rating.baselineMean": {
+      "mean": 4.100895,
+      "scale": 0.011554
+    },
+    "rating.bimodality": {
+      "mean": 0.676578,
+      "scale": 0.056509
+    },
+    "rating.chiSeverity": {
+      "mean": 0.07275,
+      "scale": 0.259726
+    },
+    "rating.chiSquare": {
+      "mean": 10.034218,
+      "scale": 47.477009
+    },
+    "rating.distributionAnomaly": {
+      "mean": 0.332029,
+      "scale": 0.19138
+    },
+    "rating.excessFiveStar": {
+      "mean": 0.028227,
+      "scale": 0.083156
+    },
+    "rating.meanShift": {
+      "mean": 0.097505,
+      "scale": 0.099865
+    },
+    "rating.observedMean": {
+      "mean": 4.063746,
+      "scale": 0.163552
+    },
+    "rating.sampleSize": {
+      "mean": 244.720969,
+      "scale": 97.712831
+    },
+    "safety.categories": {
+      "mean": 0.04225,
+      "scale": 0.261539
+    },
+    "safety.distressStyle": {
+      "mean": 0.054906,
+      "scale": 0.227797
+    },
+    "safety.hits": {
+      "mean": 0.045687,
+      "scale": 0.280023
+    },
+    "safety.maxWeight": {
+      "mean": 0.020506,
+      "scale": 0.121151
+    },
+    "safety.present": {
+      "mean": 0.028281,
+      "scale": 0.165775
+    },
+    "temp.ageHours": {
+      "mean": 15038.907128,
+      "scale": 12449.590781
+    },
+    "temp.burst": {
+      "mean": 0.047095,
+      "scale": 0.199536
+    },
+    "temp.burstSurprise": {
+      "mean": 0.517083,
+      "scale": 1.888464
+    },
+    "temp.hasBurstBaseline": {
+      "mean": 1.0,
+      "scale": 1.0
+    },
+    "temp.hasIntervals": {
+      "mean": 0.967688,
+      "scale": 0.176829
+    },
+    "temp.hourOfDay": {
+      "mean": 11.526906,
+      "scale": 6.898036
+    },
+    "temp.impossibleIntervals": {
+      "mean": 0.237156,
+      "scale": 0.425339
+    },
+    "temp.interArrivalCv": {
+      "mean": 0.385717,
+      "scale": 0.166661
+    },
+    "temp.isWeekend": {
+      "mean": 0.288906,
+      "scale": 0.453254
+    },
+    "temp.lowInterArrivalCv": {
+      "mean": 0.079421,
+      "scale": 0.172688
+    },
+    "temp.minIntervalSeconds": {
+      "mean": 184397.815563,
+      "scale": 148866.85835
+    },
+    "temp.oddHour": {
+      "mean": 0.165437,
+      "scale": 0.371575
+    },
+    "temp.reviewWithinHourOfSignup": {
+      "mean": 0.020406,
+      "scale": 0.141385
+    },
+    "temp.reviewsLast24h": {
+      "mean": 2.792219,
+      "scale": 5.764822
+    },
+    "temp.sync": {
+      "mean": 0.005865,
+      "scale": 0.055998
+    },
+    "temp.syncCount": {
+      "mean": 0.279781,
+      "scale": 0.554136
+    },
+    "text.avgSentenceTokens": {
+      "mean": 10.637179,
+      "scale": 3.296493
+    },
+    "text.charCount": {
+      "mean": 322.912875,
+      "scale": 153.255843
+    },
+    "text.comparativeDensity": {
+      "mean": 0.011009,
+      "scale": 0.021196
+    },
+    "text.crossAccountMatches": {
+      "mean": 0.026663,
+      "scale": 0.123639
+    },
+    "text.disclosure": {
+      "mean": 0.007875,
+      "scale": 0.088391
+    },
+    "text.emojiDensity": {
+      "mean": 0.0,
+      "scale": 1.0
+    },
+    "text.exactDup": {
+      "mean": 0.012125,
+      "scale": 0.109444
+    },
+    "text.exclamationDensity": {
+      "mean": 0.005932,
+      "scale": 0.032386
+    },
+    "text.experienceDensity": {
+      "mean": 0.030894,
+      "scale": 0.029318
+    },
+    "text.firstPersonRatio": {
+      "mean": 0.030841,
+      "scale": 0.026059
+    },
+    "text.genericness": {
+      "mean": 0.680829,
+      "scale": 0.19779
+    },
+    "text.hedgeDensity": {
+      "mean": 0.001772,
+      "scale": 0.00464
+    },
+    "text.injectionDistinct": {
+      "mean": 0.015844,
+      "scale": 0.151757
+    },
+    "text.injectionHits": {
+      "mean": 0.005281,
+      "scale": 0.050586
+    },
+    "text.injectionQuotedRatio": {
+      "mean": 0.0,
+      "scale": 1.0
+    },
+    "text.llmStyle": {
+      "mean": 0.368875,
+      "scale": 0.134157
+    },
+    "text.nearDup": {
+      "mean": 0.035026,
+      "scale": 0.162898
+    },
+    "text.obfuscation": {
+      "mean": 0.008094,
+      "scale": 0.0896
+    },
+    "text.promoDensity": {
+      "mean": 0.033215,
+      "scale": 0.094791
+    },
+    "text.questionDensity": {
+      "mean": 0.0,
+      "scale": 1.0
+    },
+    "text.ratingPolarityGap": {
+      "mean": 0.481716,
+      "scale": 0.351556
+    },
+    "text.sentenceCount": {
+      "mean": 5.469969,
+      "scale": 2.217749
+    },
+    "text.sentenceLengthCv": {
+      "mean": 0.237503,
+      "scale": 0.141229
+    },
+    "text.sentimentMismatch": {
+      "mean": 0.215805,
+      "scale": 0.189713
+    },
+    "text.sentimentPolarity": {
+      "mean": 0.410969,
+      "scale": 0.324235
+    },
+    "text.specificity": {
+      "mean": 0.3961,
+      "scale": 0.297068
+    },
+    "text.stopwordRatio": {
+      "mean": 0.390646,
+      "scale": 0.060899
+    },
+    "text.superlativeDensity": {
+      "mean": 0.010778,
+      "scale": 0.031968
+    },
+    "text.templateCoverage": {
+      "mean": 0.080851,
+      "scale": 0.223269
+    },
+    "text.templateMatch": {
+      "mean": 0.070364,
+      "scale": 0.215319
+    },
+    "text.tokenCount": {
+      "mean": 58.946219,
+      "scale": 29.308699
+    },
+    "text.transitionDensity": {
+      "mean": 0.002523,
+      "scale": 0.009209
+    },
+    "text.typeTokenRatio": {
+      "mean": 0.828829,
+      "scale": 0.07944
+    },
+    "text.uppercaseRatio": {
+      "mean": 0.029538,
+      "scale": 0.011428
+    }
+  },
+  "metrics": {
+    "accuracy": 0.9873,
+    "precision": 0.9876,
+    "recall": 0.983,
+    "f1": 0.9853,
+    "falsePositiveRate": 0.0094,
+    "falseNegativeRate": 0.017,
+    "truePositives": 1911,
+    "falsePositives": 24,
+    "trueNegatives": 2532,
+    "falseNegatives": 33,
+    "rocAuc": 0.9992,
+    "prAuc": 0.9988,
+    "brier": 0.009,
+    "logLoss": 0.0318,
+    "ece": 0.0026,
+    "calibrationStatus": 0.9992,
+    "threshold": 0.545,
+    "trainSize": 32000,
+    "validationSize": 4500,
+    "testSize": 4500
+  },
+  "featureImportance": [
+    {
+      "name": "temp.syncCount",
+      "weight": 39.672253,
+      "standardizedWeight": 21.9838,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.sharedDeviceCount",
+      "weight": -37.643913,
+      "standardizedWeight": -13.7834,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "text.templateCoverage",
+      "weight": 43.86396,
+      "standardizedWeight": 9.7935,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "net.deviceReuse",
+      "weight": 21.447026,
+      "standardizedWeight": 8.5531,
+      "family": "net",
+      "direction": "risk"
+    },
+    {
+      "name": "net.accountsOnDevice",
+      "weight": 3.214586,
+      "standardizedWeight": 7.4833,
+      "family": "net",
+      "direction": "risk"
+    },
+    {
+      "name": "text.exclamationDensity",
+      "weight": 187.053895,
+      "standardizedWeight": 6.058,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.hasTextMatches",
+      "weight": 22.395616,
+      "standardizedWeight": 5.1735,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "net.ipPresent",
+      "weight": 18.901595,
+      "standardizedWeight": 5.0324,
+      "family": "net",
+      "direction": "risk"
+    },
+    {
+      "name": "net.subnetPresent",
+      "weight": 18.901595,
+      "standardizedWeight": 5.0324,
+      "family": "net",
+      "direction": "risk"
+    },
+    {
+      "name": "temp.impossibleIntervals",
+      "weight": 11.696521,
+      "standardizedWeight": 4.975,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "text.nearDup",
+      "weight": 26.427119,
+      "standardizedWeight": 4.3049,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.velocity",
+      "weight": -10.150543,
+      "standardizedWeight": -3.4897,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "text.specificity",
+      "weight": -10.747246,
+      "standardizedWeight": -3.1927,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.languageConfidence",
+      "weight": -124.519601,
+      "standardizedWeight": -2.7492,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.hasIntervals",
+      "weight": 15.459349,
+      "standardizedWeight": 2.7337,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "temp.burstSurprise",
+      "weight": -1.413443,
+      "standardizedWeight": -2.6692,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "rating.chiSquare",
+      "weight": 0.054433,
+      "standardizedWeight": 2.5843,
+      "family": "rating",
+      "direction": "risk"
+    },
+    {
+      "name": "text.exactDup",
+      "weight": 20.673673,
+      "standardizedWeight": 2.2626,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "text.genericness",
+      "weight": -11.055627,
+      "standardizedWeight": -2.1867,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.lowEntropy",
+      "weight": -5.759926,
+      "standardizedWeight": -2.1461,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.ratingEntropy",
+      "weight": 5.759926,
+      "standardizedWeight": 2.1461,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "text.promoDensity",
+      "weight": -20.827559,
+      "standardizedWeight": -1.9743,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "media.exifStripped",
+      "weight": -15.61359,
+      "standardizedWeight": -1.8527,
+      "family": "media",
+      "direction": "protective"
+    },
+    {
+      "name": "text.sentenceCount",
+      "weight": 0.785145,
+      "standardizedWeight": 1.7413,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.purchasedEngagement",
+      "weight": 17.314208,
+      "standardizedWeight": 1.7307,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.gateFunnel",
+      "weight": 16.995538,
+      "standardizedWeight": 1.6989,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.reviewCount",
+      "weight": -0.030334,
+      "standardizedWeight": -1.685,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.minIntervalSeconds",
+      "weight": 1.1e-05,
+      "standardizedWeight": 1.676,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "rating.observedMean",
+      "weight": -9.635106,
+      "standardizedWeight": -1.5758,
+      "family": "rating",
+      "direction": "protective"
+    },
+    {
+      "name": "media.count",
+      "weight": -5.423439,
+      "standardizedWeight": -1.5379,
+      "family": "media",
+      "direction": "protective"
+    },
+    {
+      "name": "media.present",
+      "weight": -5.423439,
+      "standardizedWeight": -1.5379,
+      "family": "media",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.hasMedia",
+      "weight": -5.423439,
+      "standardizedWeight": -1.5379,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "text.disclosure",
+      "weight": 17.109174,
+      "standardizedWeight": 1.5123,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "safety.present",
+      "weight": -8.844948,
+      "standardizedWeight": -1.4663,
+      "family": "safety",
+      "direction": "protective"
+    },
+    {
+      "name": "text.templateMatch",
+      "weight": 6.763188,
+      "standardizedWeight": 1.4562,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.hasCampaign",
+      "weight": 7.115414,
+      "standardizedWeight": 1.4339,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "safety.maxWeight",
+      "weight": -11.815477,
+      "standardizedWeight": -1.4315,
+      "family": "safety",
+      "direction": "protective"
+    },
+    {
+      "name": "text.tokenCount",
+      "weight": 0.047473,
+      "standardizedWeight": 1.3914,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "media.matchCount",
+      "weight": 11.086557,
+      "standardizedWeight": 1.3083,
+      "family": "media",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.hasMediaMatches",
+      "weight": 11.086557,
+      "standardizedWeight": 1.3083,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "safety.categories",
+      "weight": -4.999775,
+      "standardizedWeight": -1.3076,
+      "family": "safety",
+      "direction": "protective"
+    },
+    {
+      "name": "safety.hits",
+      "weight": -4.662843,
+      "standardizedWeight": -1.3057,
+      "family": "safety",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.campaignScore",
+      "weight": 7.518845,
+      "standardizedWeight": 1.2837,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "text.crossAccountMatches",
+      "weight": 10.135862,
+      "standardizedWeight": 1.2532,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "temp.interArrivalCv",
+      "weight": 7.451116,
+      "standardizedWeight": 1.2418,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "net.devicePresent",
+      "weight": -2.50415,
+      "standardizedWeight": -1.218,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.textLength",
+      "weight": -0.007873,
+      "standardizedWeight": -1.2067,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "text.charCount",
+      "weight": -0.007873,
+      "standardizedWeight": -1.2067,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.sharedSubnetCount",
+      "weight": 2.74828,
+      "standardizedWeight": 1.1448,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "media.editSoftware",
+      "weight": 12.77605,
+      "standardizedWeight": 1.1447,
+      "family": "media",
+      "direction": "risk"
+    },
+    {
+      "name": "media.screenshot",
+      "weight": 12.77605,
+      "standardizedWeight": 1.1447,
+      "family": "media",
+      "direction": "risk"
+    },
+    {
+      "name": "text.avgSentenceTokens",
+      "weight": 0.34548,
+      "standardizedWeight": 1.1389,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "text.superlativeDensity",
+      "weight": 33.518412,
+      "standardizedWeight": 1.0715,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "text.transitionDensity",
+      "weight": 114.135556,
+      "standardizedWeight": 1.0511,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "media.timeMismatch",
+      "weight": 11.24448,
+      "standardizedWeight": 1.019,
+      "family": "media",
+      "direction": "risk"
+    },
+    {
+      "name": "net.subnetReuse",
+      "weight": -2.706326,
+      "standardizedWeight": -1.0119,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "media.exactReuse",
+      "weight": 10.645021,
+      "standardizedWeight": 0.952,
+      "family": "media",
+      "direction": "risk"
+    },
+    {
+      "name": "rating.baselineMean",
+      "weight": 79.563008,
+      "standardizedWeight": 0.9193,
+      "family": "rating",
+      "direction": "risk"
+    },
+    {
+      "name": "media.nearReuse",
+      "weight": 11.492713,
+      "standardizedWeight": 0.8921,
+      "family": "media",
+      "direction": "risk"
+    },
+    {
+      "name": "text.uppercaseRatio",
+      "weight": -74.701621,
+      "standardizedWeight": -0.8537,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.newAccount",
+      "weight": 1.886365,
+      "standardizedWeight": 0.8279,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "rating.chiSeverity",
+      "weight": -3.033061,
+      "standardizedWeight": -0.7878,
+      "family": "rating",
+      "direction": "protective"
+    },
+    {
+      "name": "net.subnetConcentration",
+      "weight": -2.060107,
+      "standardizedWeight": -0.7714,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.burst",
+      "weight": 3.772864,
+      "standardizedWeight": 0.7528,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.reviewsLast30d",
+      "weight": 0.21498,
+      "standardizedWeight": 0.7419,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "text.llmStyle",
+      "weight": -5.236026,
+      "standardizedWeight": -0.7024,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "rating.bimodality",
+      "weight": 12.237393,
+      "standardizedWeight": 0.6915,
+      "family": "rating",
+      "direction": "risk"
+    },
+    {
+      "name": "rating.distributionAnomaly",
+      "weight": -3.374388,
+      "standardizedWeight": -0.6458,
+      "family": "rating",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.velocityRatio",
+      "weight": 4.44232,
+      "standardizedWeight": 0.6369,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.hasSemantic",
+      "weight": 5.017586,
+      "standardizedWeight": 0.6332,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "text.injectionDistinct",
+      "weight": 4.029703,
+      "standardizedWeight": 0.6115,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "text.injectionHits",
+      "weight": 12.089109,
+      "standardizedWeight": 0.6115,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "rating.meanShift",
+      "weight": -5.795278,
+      "standardizedWeight": -0.5787,
+      "family": "rating",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.unverified",
+      "weight": 1.133122,
+      "standardizedWeight": 0.5536,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.insiderRelationship",
+      "weight": 5.43282,
+      "standardizedWeight": 0.5431,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "meta.relationshipDeclared",
+      "weight": 5.43282,
+      "standardizedWeight": 0.5431,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "temp.sync",
+      "weight": -9.646561,
+      "standardizedWeight": -0.5402,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.paraphraseSimilarity",
+      "weight": 6.206509,
+      "standardizedWeight": 0.5096,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "text.comparativeDensity",
+      "weight": -20.403821,
+      "standardizedWeight": -0.4325,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.accountAgeDays",
+      "weight": -0.000811,
+      "standardizedWeight": -0.4206,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.ageHours",
+      "weight": -3.4e-05,
+      "standardizedWeight": -0.4206,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.lowInterArrivalCv",
+      "weight": -2.32619,
+      "standardizedWeight": -0.4017,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.reviewWithinHourOfSignup",
+      "weight": 2.75779,
+      "standardizedWeight": 0.3899,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "net.reviewsOnSubnet",
+      "weight": -0.007002,
+      "standardizedWeight": -0.3857,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.llmLikelihood",
+      "weight": 4.696949,
+      "standardizedWeight": 0.3779,
+      "family": "meta",
+      "direction": "risk"
+    },
+    {
+      "name": "text.obfuscation",
+      "weight": 4.161837,
+      "standardizedWeight": 0.3729,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "text.sentimentMismatch",
+      "weight": 1.877497,
+      "standardizedWeight": 0.3562,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.reviewsLast7d",
+      "weight": 0.122559,
+      "standardizedWeight": 0.3269,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "text.sentimentPolarity",
+      "weight": -0.938309,
+      "standardizedWeight": -0.3042,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.reviewsLast24h",
+      "weight": 0.051648,
+      "standardizedWeight": 0.2977,
+      "family": "temp",
+      "direction": "risk"
+    },
+    {
+      "name": "text.ratingPolarityGap",
+      "weight": 0.803154,
+      "standardizedWeight": 0.2824,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "text.stopwordRatio",
+      "weight": -3.074005,
+      "standardizedWeight": -0.1872,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "text.experienceDensity",
+      "weight": -6.339902,
+      "standardizedWeight": -0.1859,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "rating.sampleSize",
+      "weight": 0.001695,
+      "standardizedWeight": 0.1656,
+      "family": "rating",
+      "direction": "risk"
+    },
+    {
+      "name": "net.accountsOnSubnet",
+      "weight": 0.008995,
+      "standardizedWeight": 0.1594,
+      "family": "net",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.reviewsLast24h",
+      "weight": -0.053099,
+      "standardizedWeight": -0.1505,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "net.datacenter",
+      "weight": -1.291455,
+      "standardizedWeight": -0.1413,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "net.headless",
+      "weight": -1.291455,
+      "standardizedWeight": -0.1413,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "net.localeMismatch",
+      "weight": -1.291455,
+      "standardizedWeight": -0.1413,
+      "family": "net",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.priorFlags",
+      "weight": 1.683453,
+      "standardizedWeight": 0.1345,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "temp.oddHour",
+      "weight": -0.285425,
+      "standardizedWeight": -0.1061,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "safety.distressStyle",
+      "weight": 0.425573,
+      "standardizedWeight": 0.0969,
+      "family": "safety",
+      "direction": "risk"
+    },
+    {
+      "name": "text.firstPersonRatio",
+      "weight": -3.583791,
+      "standardizedWeight": -0.0934,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.ratingDeviation",
+      "weight": 0.356586,
+      "standardizedWeight": 0.0896,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.fiveStarRatio",
+      "weight": -0.272582,
+      "standardizedWeight": -0.0784,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.hourOfDay",
+      "weight": -0.011308,
+      "standardizedWeight": -0.078,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "text.hedgeDensity",
+      "weight": 15.129312,
+      "standardizedWeight": 0.0702,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "rating.excessFiveStar",
+      "weight": 0.835811,
+      "standardizedWeight": 0.0695,
+      "family": "rating",
+      "direction": "risk"
+    },
+    {
+      "name": "text.typeTokenRatio",
+      "weight": -0.872286,
+      "standardizedWeight": -0.0693,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.appealsOverturned",
+      "weight": -1.879377,
+      "standardizedWeight": -0.0586,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "text.sentenceLengthCv",
+      "weight": 0.21061,
+      "standardizedWeight": 0.0297,
+      "family": "text",
+      "direction": "risk"
+    },
+    {
+      "name": "temp.isWeekend",
+      "weight": -0.054054,
+      "standardizedWeight": -0.0245,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.categoryHopping",
+      "weight": 0.162962,
+      "standardizedWeight": 0.0234,
+      "family": "beh",
+      "direction": "risk"
+    },
+    {
+      "name": "beh.accountAgeKnown",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.daysSinceLastReview",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "beh.historyAvailable",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "beh",
+      "direction": "protective"
+    },
+    {
+      "name": "media.provisional",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "media",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.hasCorpus",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.hasItemProfile",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.hasReviewerProfile",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "meta.languageEn",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "meta",
+      "direction": "protective"
+    },
+    {
+      "name": "temp.hasBurstBaseline",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "temp",
+      "direction": "protective"
+    },
+    {
+      "name": "text.emojiDensity",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "text.injectionQuotedRatio",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "text",
+      "direction": "protective"
+    },
+    {
+      "name": "text.questionDensity",
+      "weight": 0.0,
+      "standardizedWeight": 0.0,
+      "family": "text",
+      "direction": "protective"
+    }
+  ],
+  "training": {
+    "seed": 2026,
+    "selectedC": 3.0,
+    "classWeight": "none",
+    "maxFpr": 0.02,
+    "features": 125
+  }
+}

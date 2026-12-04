@@ -3,6 +3,7 @@ import { calibrate, logit, scoreModel, sigmoid } from '../model';
 import type {
   AnalysisContext,
   CanonicalReview,
+  EvidenceContribution,
   FamilyScore,
   FeatureSet,
   ModelArtifact,
@@ -10,6 +11,7 @@ import type {
   Signal,
   SignalFamily,
 } from '../types';
+import { evidenceLogit } from './evidence';
 
 export interface FusionOutput {
   score: number;
@@ -18,6 +20,8 @@ export interface FusionOutput {
   modelScore: number;
   familyDetails: Record<SignalFamily, FamilyScore>;
   familyScores: Record<SignalFamily, number>;
+  evidenceLogit: number;
+  evidenceContributions: EvidenceContribution[];
 }
 
 function emptyFamilyDetails(): Record<SignalFamily, FamilyScore> {
@@ -122,6 +126,9 @@ export function fuse(
   const modelScore = calibrate(rawModelScore, model);
   value += policy.modelWeight * logit(modelScore);
 
+  const evidence = evidenceLogit(signals, model.evidence);
+  value += (policy.evidenceWeight ?? 0) * evidence.logit;
+
   let score = sigmoid(value);
   const hasHardFlag = signals.some((item) => item.hard === true);
   if (hasHardFlag) score = Math.max(score, policy.hardFlagFloor);
@@ -130,5 +137,14 @@ export function fuse(
   const dataCompleteness = computeDataCompleteness(review, analysis);
   const confidence = computeConfidence(signals, dataCompleteness, model, analysis);
 
-  return { score, confidence, dataCompleteness, modelScore, familyDetails, familyScores };
+  return {
+    score,
+    confidence,
+    dataCompleteness,
+    modelScore,
+    familyDetails,
+    familyScores,
+    evidenceLogit: evidence.logit,
+    evidenceContributions: evidence.contributions,
+  };
 }

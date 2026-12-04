@@ -2,6 +2,7 @@ import { INJECTION_PATTERNS } from '../features/lexicons';
 import { sha256Hex } from '../hash/sha256';
 import { simhashHex } from '../hash/simhash';
 import type { CanonicalReview, NormalizedReview } from '../types';
+import { analyzeEvasion } from './evasion';
 import { detectLanguage } from './language';
 import {
   analyzeInjection,
@@ -15,6 +16,7 @@ import {
 } from './text';
 import { normalizeUnicode } from './unicode';
 
+export * from './evasion';
 export * from './language';
 export * from './text';
 export * from './unicode';
@@ -30,6 +32,7 @@ export function normalizeReview(review: CanonicalReview): NormalizedReview {
       : detectLanguage(tokens, cleaned);
   const fingerprint = fingerprintText(cleaned);
   const exactHash = sha256Hex(fingerprint);
+  const evasion = analyzeEvasion(review.text, unicode);
 
   const injectionHits = analyzeInjection(cleaned, INJECTION_PATTERNS);
   const sanitized = sanitizeForModel(cleaned, injectionHits);
@@ -59,6 +62,12 @@ export function normalizeReview(review: CanonicalReview): NormalizedReview {
       emojiCount: countEmoji(cleaned),
       script: unicode.script,
       injectionHits: injectionHits.length,
+      bidiControls: evasion.bidiControls,
+      leetTokens: evasion.leetTokens,
+      elongatedTokens: evasion.elongatedTokens,
+      spacedLetterRuns: evasion.spacedLetterRuns,
+      repeatedPunctuationRuns: evasion.repeatedPunctuationRuns,
+      evasionScore: evasion.score,
     },
   };
 }

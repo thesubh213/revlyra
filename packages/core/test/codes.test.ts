@@ -14,13 +14,14 @@ describe('CODES registry (public API contract — codes are never renamed)', () 
     }
   });
 
-  it('contains exactly 49 stable codes grouped by expected keys', () => {
-    expect(Object.keys(CODES)).toHaveLength(49);
+  it('contains exactly 50 stable codes grouped by expected keys', () => {
+    expect(Object.keys(CODES)).toHaveLength(50);
     expect(Object.keys(CODES)).toEqual([
       'TEXT_EXACT_DUPLICATE_CROSS_ACCOUNT',
       'TEXT_NEAR_DUPLICATE',
       'TEXT_TEMPLATE',
       'TEXT_UNICODE_OBFUSCATION',
+      'TEXT_EVASION_ATTEMPT',
       'TEXT_GENERIC',
       'TEXT_NO_SPECIFICS',
       'TEXT_SENTIMENT_RATING_MISMATCH',
@@ -71,7 +72,7 @@ describe('CODES registry (public API contract — codes are never renamed)', () 
 
   it('exposes ALL_SIGNAL_CODES in registry order', () => {
     expect(ALL_SIGNAL_CODES).toEqual(Object.values(CODES));
-    expect(ALL_SIGNAL_CODES).toHaveLength(49);
+    expect(ALL_SIGNAL_CODES).toHaveLength(50);
   });
 
   it('isSignalCode accepts every code and rejects unknowns', () => {

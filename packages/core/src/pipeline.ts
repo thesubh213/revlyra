@@ -1,11 +1,13 @@
 import { runDetectors } from './detectors';
 import { extractFeatures } from './features';
-import { BASELINE_MODEL, resolveModel } from './model';
+import { BASELINE_MODEL, featureContributions, resolveModel } from './model';
 import { normalizeReview } from './normalize';
 import { getPolicyPreset } from './policy/presets';
+import { conformalEvaluate } from './scoring/conformal';
 import { decide, riskBand } from './scoring/decision';
 import { buildReasons } from './scoring/explain';
 import { fuse } from './scoring/fusion';
+import { triageAnalysis } from './scoring/triage';
 import type {
   AnalysisContext,
   AnalysisOptions,
@@ -118,6 +120,23 @@ export function analyzeReview(
   let decision = decide(score, fused.confidence, policy);
   const band = riskBand(score, policy);
   const reasons = buildReasons(signals, policy);
+  const conformal =
+    policy.conformal?.enabled === false
+      ? undefined
+      : conformalEvaluate(score, model.conformal, {
+          alpha: policy.conformal?.alpha,
+          minCalibrationSize: policy.conformal?.minCalibrationSize,
+        });
+  // Conformal veto: never auto-remove when the calibration corpus says the
+  // review is statistically indistinguishable from clean traffic.
+  if (
+    decision === 'remove' &&
+    policy.conformal?.vetoAutoRemove !== false &&
+    conformal?.predictionSet.includes('clean')
+  ) {
+    decision = 'escalate';
+  }
+  const contributions = featureContributions(features, model);
   const fusionEnd = nowMs();
 
   // Safety routing (doc 2.2/5.1): a review reporting a personal-safety
@@ -141,6 +160,17 @@ export function analyzeReview(
   const provisional =
     (features['media.present'] ?? 0) > 0 && (features['media.provisional'] ?? 0) > 0;
 
+  const triage = triageAnalysis(
+    {
+      score,
+      familyScores: fused.familyScores,
+      dataCompleteness: fused.dataCompleteness,
+      safety,
+      conformal,
+    },
+    { holdThreshold: policy.thresholds.hold },
+  );
+
   return {
     reviewId: review.id ?? null,
     score,
@@ -157,6 +187,14 @@ export function analyzeReview(
     policyVersion: policy.version,
     provisional,
     ...(safety ? { safety } : {}),
+    ...(conformal ? { conformal } : {}),
+    ...(contributions.length > 0 ? { contributions } : {}),
+    triage,
+    evidence: {
+      logit: fused.evidenceLogit,
+      applied: model.evidence !== undefined && (policy.evidenceWeight ?? 0) > 0,
+      contributions: fused.evidenceContributions,
+    },
     timings: {
       normalize: normalizeEnd - normalizeStart,
       features: featureEnd - featureStart,

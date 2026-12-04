@@ -10,21 +10,24 @@ See [SECURITY.md](SECURITY.md) for controls and deployment hardening.
    original photos, slow drip campaigns.
 4. **Adversarial AI attackers** — LLM-generated reviews and embedded prompt
    injections aimed at AI review processors (report §3.2).
-5. **Malicious tenants** — trying to access another tenant's data or exceed limits.
-6. **Network attackers** — SSRF, injection, credential theft, supply-chain attacks.
-7. **Insiders** — tampering with decisions or audit records.
+5. **Obfuscation attackers** — leetspeak, letter spacing, bidi controls,
+   zero-width characters, and homoglyphs used to evade matching or classifiers.
+6. **Malicious tenants** — trying to access another tenant's data or exceed limits.
+7. **Network attackers** — SSRF, injection, credential theft, supply-chain attacks.
+8. **Insiders** — tampering with decisions or audit records.
 
 ## Detection surface by adversary
 
-| Adversary        | Strong signals                                                          | Weak/absent                |
-| ---------------- | ----------------------------------------------------------------------- | -------------------------- |
-| Opportunistic    | exact/near duplicates, promo text, bursts, new accounts                 | polished unique text       |
-| Coordinated      | co-review graph, shared media, synchronized timing, shared fingerprints | distributed devices        |
-| Sophisticated    | behavior/network correlations, long-window heterogeneous graph patterns | paraphrase + fresh devices |
-| Adversarial AI   | injection phrase lexicon + graph corroboration                          | flawless human-style prose |
-| Malicious tenant | auth scopes, tenant-scoped store, RLS option                            | stolen admin key           |
-| Network attacker | SSRF guards, parameterized SQL, input caps                              | compromised host           |
-| Insider          | hash-chained audit, least privilege                                     | root access                |
+| Adversary        | Strong signals                                                            | Weak/absent                      |
+| ---------------- | ------------------------------------------------------------------------- | -------------------------------- |
+| Opportunistic    | exact/near duplicates, promo text, bursts, new accounts                   | polished unique text             |
+| Coordinated      | co-review graph, shared media, synchronized timing, shared fingerprints   | distributed devices              |
+| Sophisticated    | behavior/network correlations, long-window heterogeneous graph patterns   | paraphrase + fresh devices       |
+| Adversarial AI   | injection phrase lexicon + graph corroboration                            | flawless human-style prose       |
+| Obfuscation      | evasion score, Unicode repair, duplicate fingerprints after normalization | heavy paraphrase + original text |
+| Malicious tenant | auth scopes, tenant-scoped store, RLS option                              | stolen admin key                 |
+| Network attacker | SSRF guards, parameterized SQL, input caps                                | compromised host                 |
+| Insider          | hash-chained audit, least privilege                                       | root access                      |
 
 ## Assumptions
 
@@ -37,7 +40,12 @@ See [SECURITY.md](SECURITY.md) for controls and deployment hardening.
 ## Residual risks
 
 - DNS rebinding against media fetchers (mitigated but not eliminated).
-- Model drift and adversarial adaptation (injection phrasings mutate).
+- Model drift and adversarial adaptation (injection phrasings mutate; detection
+  thresholds aged on last quarter's traffic).
+- Conformal coverage assumes exchangeability; deliberate traffic shifts can
+  invalidate the nominal FPR budget. Monitor PSI/KS and recalibrate.
+- Feature or artifact tampering by an operator with write access to the model
+  directory. Treat artifacts as code: review, checksum, and deploy immutably.
 - False positives harming legitimate reviewers; routed safety reviews and the
   appeal SLA keep the human surface open.
 - PII leakage through customer-supplied metadata fields (identity-key scrubbing

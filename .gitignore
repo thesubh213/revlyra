@@ -22,3 +22,11 @@ Thumbs.db
 .idea/
 *.swp
 .eslintcache
+
+# Python backend
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/var/
+backend/artifacts/datasets/

@@ -74,6 +74,31 @@ export async function POST(request: Request) {
 }
 ```
 
+## Triage a backlog with the core engine
+
+```ts
+import { analyzeReview, rankForReview } from '@revlyra/core';
+
+const results = reviews.map((review) =>
+  analyzeReview(review, { reviewer: reviewers[review.reviewerId] }),
+);
+
+// Risk-sorted queue
+const byRisk = [...results].sort((a, b) => b.score - a.score);
+
+// Information-value queue: ambiguous, disagreeing, incomplete or safety-routed
+// reviews first. This is the better order for human moderators.
+const ranked = rankForReview(results, { holdThreshold: 0.75 });
+
+for (const { analysis, triage } of ranked.slice(0, 20)) {
+  console.log(analysis.reviewId, triage.band, triage.priority, triage.reasons);
+  if (analysis.conformal?.abstain) {
+    // The data cannot separate this review from clean traffic at alpha.
+    // Route to a human instead of auto-removing.
+  }
+}
+```
+
 ## Scan a Postgres source
 
 ```ts

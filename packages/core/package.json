@@ -1,6 +1,6 @@
 {
   "name": "@revlyra/core",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Runtime-neutral review integrity engine: normalization, fingerprints, detectors, calibrated scoring, explainability, review selection.",
   "type": "module",
   "main": "./dist/index.cjs",

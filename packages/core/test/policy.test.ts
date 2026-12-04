@@ -40,7 +40,7 @@ describe('getPolicyPreset', () => {
   it('returns the balanced preset with documented default weights', () => {
     const policy = getPolicyPreset('balanced');
     expect(policy.id).toBe('balanced');
-    expect(policy.version).toBe('1.1.0');
+    expect(policy.version).toBe('1.2.0');
     expect(policy.familyWeights).toEqual({
       content: 2.8,
       behaviour: 2.2,

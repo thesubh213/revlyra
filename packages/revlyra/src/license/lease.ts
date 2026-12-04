@@ -54,7 +54,7 @@ export async function requestLease(options: LeaseOptions): Promise<{
         license: options.licenseKey,
         installId: options.installId,
         product: 'revlyra',
-        version: '0.1.0',
+        version: '0.3.0',
       }),
       signal: controller.signal,
     });

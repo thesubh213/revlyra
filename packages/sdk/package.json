@@ -1,6 +1,6 @@
 {
   "name": "@revlyra/sdk",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Isomorphic HTTP client for the Revlyra review integrity API.",
   "type": "module",
   "main": "./dist/index.cjs",

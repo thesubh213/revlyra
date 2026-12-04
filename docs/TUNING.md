@@ -19,7 +19,7 @@ Choose with `REVLYRA_POLICY=strict` or a JSON file path.
 ```json
 {
   "id": "acme-marketplace",
-  "version": "2026.10.1",
+  "version": "2026.12.1",
   "familyWeights": {
     "content": 3.0,
     "behaviour": 2.2,
@@ -31,6 +31,7 @@ Choose with `REVLYRA_POLICY=strict` or a JSON file path.
     "policy": 1.0
   },
   "modelWeight": 1.1,
+  "evidenceWeight": 0.2,
   "intercept": -3.3,
   "thresholds": {
     "label": 0.3,
@@ -43,6 +44,12 @@ Choose with `REVLYRA_POLICY=strict` or a JSON file path.
   "minConfidenceForRemove": 0.6,
   "autoRemove": false,
   "safety": { "enabled": true, "styleSuppression": true },
+  "conformal": {
+    "enabled": true,
+    "alpha": 0.05,
+    "vetoAutoRemove": true,
+    "minCalibrationSize": 100
+  },
   "integrity": {
     "recencyHalfLifeDays": 120,
     "verifiedBoost": 1.15,
@@ -56,19 +63,24 @@ Choose with `REVLYRA_POLICY=strict` or a JSON file path.
 
 Document-driven knobs (all default-on; disable flags for cautious tenants):
 
-| Knob                            | Effect                                                                                 | Disable / adjust                        |
-| ------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
-| `safety.enabled`                | `SAFETY_REVIEW` floors the decision at `escalate`, blocks `remove`                     | set `false` to opt out                  |
-| `safety.styleSuppression`       | Drops style-signal severities ×0.3 on safety-routed reviews                            | set `false` to keep style scoring       |
-| `integrity.recencyHalfLifeDays` | Trust-weight decay for adjusted rating (120 default; 90 travel/marketplace, 150 local) | `0` disables decay                      |
-| `integrity.verifiedBoost`       | Trust multiplier for verified purchases (default 1.15)                                 | set `1` to flatten                      |
-| `integrity.unverifiedFactor`    | Trust multiplier for explicitly unverified (default 0.9)                               | set `1` to flatten                      |
-| `integrity.ensureCritical`      | Selector guarantees one 1–3★ representative; exclusions stay explainable               | set `false` for raw score order         |
-| `REVLYRA_IDENTITY_MINIMIZATION` | Scrubs identity-shaped metadata keys before persistence (default 1)                    | `0` — only with explicit legal sign-off |
-| `REVLYRA_APPEAL_SLA_DAYS`       | Stored appeal response promise (default 30) — DSA Art. 20                              | adjust to your ops capacity             |
+| Knob                            | Effect                                                                                 | Disable / adjust                               |
+| ------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `safety.enabled`                | `SAFETY_REVIEW` floors the decision at `escalate`, blocks `remove`                     | set `false` to opt out                         |
+| `safety.styleSuppression`       | Drops style-signal severities ×0.3 on safety-routed reviews                            | set `false` to keep style scoring              |
+| `evidenceWeight`                | Blends learned per-code LLRs with family fusion (default 0.2)                          | `0` disables learned evidence                  |
+| `conformal.alpha`               | Target false-positive budget for split conformal (default 0.05)                        | lower = fewer false positives, more abstention |
+| `conformal.vetoAutoRemove`      | Blocks auto-removal when `clean` survives the conformal test (default true)            | `false` to trust the point score               |
+| `conformal.minCalibrationSize`  | Minimum labelled calibration corpus before conformal is active (default 100)           | raise for stricter activation                  |
+| `integrity.recencyHalfLifeDays` | Trust-weight decay for adjusted rating (120 default; 90 travel/marketplace, 150 local) | `0` disables decay                             |
+| `integrity.verifiedBoost`       | Trust multiplier for verified purchases (default 1.15)                                 | set `1` to flatten                             |
+| `integrity.unverifiedFactor`    | Trust multiplier for explicitly unverified (default 0.9)                               | set `1` to flatten                             |
+| `integrity.ensureCritical`      | Selector guarantees one 1–3★ representative; exclusions stay explainable               | set `false` for raw score order                |
+| `REVLYRA_IDENTITY_MINIMIZATION` | Scrubs identity-shaped metadata keys before persistence (default 1)                    | `0` — only with explicit legal sign-off        |
+| `REVLYRA_APPEAL_SLA_DAYS`       | Stored appeal response promise (default 30) — DSA Art. 20                              | adjust to your ops capacity                    |
 
-Shadow-mode tip: the decision overrides (`safety`) act on routed category, not
-score, so enable them before scoring-level calibration is tuned.
+Shadow-mode tip: the decision overrides (`safety` and `conformal.vetoAutoRemove`)
+act on routed categories or abstention, not just the point score, so enable them
+before tuning score-level calibration.
 
 `REVLYRA_POLICY=./policy.json`.
 
@@ -85,20 +97,84 @@ score, so enable them before scoring-level calibration is tuned.
 
 ## Model artifact
 
+The v3 artifact carries four learned components:
+
 ```json
 {
-  "version": "2026.10.1",
-  "featureSpecVersion": "1.0.0",
-  "intercept": -3.05,
+  "version": "2026.12.1",
+  "featureSpecVersion": "1.3.0",
+  "kind": "stack",
+  "intercept": -3.1,
   "weights": { "text.exactDup": 3.2, "beh.velocity": 1.2, "...": 0 },
-  "calibration": { "kind": "identity" },
-  "metrics": { "calibrationStatus": 1 }
+  "trees": { "learningRate": 0.06, "init": 0, "features": ["..."], "trees": [[...]] },
+  "stack": { "intercept": 1.2, "linearWeight": 0.88, "treeWeight": 1.54 },
+  "calibration": { "kind": "isotonic", "knots": [{ "x": 0.1, "y": 0.08 }] },
+  "featureStats": { "text.exactDup": { "mean": 0.02, "scale": 0.14, "quantiles": [] } },
+  "evidence": { "version": "evidence-2026.12", "codes": { "...": { "llr": 2.1 } } },
+  "conformal": {
+    "version": "conformal-2026.12",
+    "alpha": 0.05,
+    "targetFpr": 0.05,
+    "calibrationSize": 4500,
+    "cleanQuantile": 0.001,
+    "attackQuantile": 0.996,
+    "cleanScores": [],
+    "attackScores": []
+  }
 }
 ```
 
-Set `REVLYRA_MODEL_PATH=./model.json`. Retrain offline (logistic regression or a
-distilled classifier), export coefficients, and validate on reviewer-disjoint
-splits. Do not fit on unverified feedback.
+Set `REVLYRA_MODEL_PATH=./model.json`. Retrain offline with
+`backend/scripts/train.py`; it writes the artifact, evaluation report, baseline
+calibration payload and TypeScript baseline calibration file. Validate on
+reviewer-disjoint splits and never fit on unverified feedback.
+
+## Conformal calibration
+
+- `alpha` is a false-positive budget, not a knob for making the model "stricter".
+- Recalibrate after material drift or policy changes: the calibration scores
+  must come from the same fused pipeline that serves traffic.
+- If abstentions overwhelm the queue, raise `alpha` slightly (e.g. 0.1) or
+  triage the abstentions separately. If too many false positives reach users,
+  lower `alpha`.
+- The synthetic held-out split measures 4.99% FPR at a 5% target. Treat that as
+  a lower bound on variability, not a guarantee for your traffic.
+
+## Queue triage
+
+Triage priority is computed from score proximity to `hold`, binary entropy,
+family disagreement, data completeness, conformal abstention, and safety
+routing. Tune the weights only if your moderation economics differ:
+
+```ts
+triageAnalysis(result, {
+  holdThreshold: 0.75,
+  boundaryWeight: 0.3,
+  uncertaintyWeight: 0.2,
+  disagreementWeight: 0.2,
+  incompletenessWeight: 0.15,
+  abstainBoost: 0.15,
+  safetyBoost: 0.5,
+});
+```
+
+Do not lower `safetyBoost`: safety-routed reviews belong at the top of the
+human queue by policy.
+
+## Drift monitoring
+
+`auditFeatureDrift()` (TS) and `audit_feature_drift()` (Python) report PSI and
+approximate KS against the reference quantiles in `featureStats`.
+
+| PSI       | Interpretation | Action                                           |
+| --------- | -------------- | ------------------------------------------------ |
+| < 0.10    | stable         | none                                             |
+| 0.10–0.25 | moderate       | inspect the feature, check upstream data changes |
+| ≥ 0.25    | major          | recalibrate; consider retraining                 |
+
+Drift is a diagnostic, not a decision. A feature can drift because the product
+mix changed, not because the model is wrong. Correlate with appeal/overturn
+rates before retraining.
 
 ## Feedback loop
 

@@ -44,7 +44,10 @@ function run(ctx: DetectorContext): Signal[] {
   }
 
   const bimodality = features['rating.bimodality'] ?? 0;
-  if (bimodality >= 0.6) {
+  // The bimodality coefficient of a typical J-shaped marketplace baseline is
+  // already ~0.66, so 0.6 flagged almost every item. 0.8 isolates genuinely
+  // polarized (high + low cluster) distributions.
+  if (bimodality >= 0.8) {
     signals.push(
       signal(
         'RATING_BIMODAL',

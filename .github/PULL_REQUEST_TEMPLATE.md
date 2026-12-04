@@ -20,6 +20,9 @@ Describe what changed and why; reviewers run the same checks in CI.
 - [ ] Reason codes are never renamed (codes are an API contract — see `packages/core/src/codes.ts`)
 - [ ] No raw IPs, reviewer identifiers, or secrets added to tests or fixtures
 - [ ] Signed reviews? Words in `docs/COMPLIANCE.md` still match user-facing surfaces if touched
+- [ ] If the model, features, or calibration changed: `backend/scripts/train.py` was run and generated artifacts are committed with the evaluation report
+- [ ] If a reason code or feature changed: TS/Python parity tests pass
+- [ ] If conformal/triage/drift logic changed: `docs/ENGINE.md` and `docs/LIMITATIONS.md` still tell the truth
 
 ## Risk and rollback
 

@@ -1,7 +1,7 @@
 # Detector catalog
 
 Every detector returns evidence. Fusion decides. Reason codes are stable across
-releases; messages may change.
+releases; messages may change. The registry currently contains **50 codes**.
 
 ## Content
 
@@ -12,11 +12,20 @@ releases; messages may change.
 | `TEXT_EXACT_DUPLICATE_CROSS_ACCOUNT` | SHA-256 of normalized text matches another account      | 0.98, hard | Strongest single signal                |
 | `TEXT_NEAR_DUPLICATE`                | SimHash Hamming ≤ 3 or MinHash similarity ≥ 0.78        | 0.5–0.95   | Cross-account only                     |
 | `TEXT_TEMPLATE`                      | 5-gram coverage ≥ 25% or ≥ 3 cross-account near matches | 0.35–0.8   | Corpus coverage needs ≥ 50–100 reviews |
-| `TEXT_UNICODE_OBFUSCATION`           | zero-width, homoglyphs, mixed-script tokens             | 0.3–0.85   | Intentional evasion                    |
+| `TEXT_UNICODE_OBFUSCATION`           | zero-width, homoglyphs, mixed-script tokens             | 0.3–0.85   | Unicode-level evasion                  |
+| `TEXT_EVASION_ATTEMPT`               | leetspeak, letter spacing, bidi controls, invisibles    | 0.3–0.8    | Composite evasion score ≥ 0.4          |
 
 Normalization: NFKC, invisible/control strip, homoglyph mapping only for
 Latin-disguised tokens (legitimate Cyrillic/Greek kept), contact masking,
 punctuation-insensitive fingerprint.
+
+**Evasion scoring.** `text.evasionScore` combines zero-width density, homoglyph
+density, mixed scripts, bidi controls, leetspeak tokens, letter-spaced words,
+elongation, and punctuation noise. The leetspeak heuristic ignores model numbers
+(`mp3`, `12mm`, `2024`) and requires at least one plausible substitution plus a
+vowel pattern. `TEXT_EVASION_ATTEMPT` fires at ≥ 0.4; it is evidence of
+_intent to evade_, not proof of fraud, and is weighted as a moderate signal.
+
 
 ### Text authenticity (`text-authenticity`, weight 2.8 family)
 
@@ -107,7 +116,7 @@ Only runs with **n ≥ 30** ratings.
 | ----------------------------- | ----------------------------------------- |
 | `RATING_EXCESS_FIVESTAR`      | observed five-star share exceeds baseline |
 | `RATING_DISTRIBUTION_ANOMALY` | chi-square vs baseline ≥ 7.78 (p < 0.1)   |
-| `RATING_BIMODAL`              | bimodality coefficient ≥ 0.6              |
+| `RATING_BIMODAL`              | bimodality coefficient ≥ 0.8              |
 | `RATING_MEAN_SHIFT`           | mean shift vs baseline                    |
 
 ## Policy (`policy`, weight 0.9)

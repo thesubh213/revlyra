@@ -14,15 +14,20 @@ CanonicalReview
   │
   ├─ validate/canonicalize (zod, size caps, prototype-pollution guard)
   ├─ normalize (NFKC, invisible chars, homoglyphs, contact masking)
+  ├─ evasion analysis (leetspeak, letter spacing, bidi, invisibles)
   ├─ injection screening (pattern lexicon → modelText sanitizer + stats)
   ├─ fingerprint (SHA-256 exact, SimHash-64, MinHash bands)
   ├─ enrich (reviewer/item aggregates, corpus, text/media matches, campaign hint)
-  ├─ features (content, behaviour, temporal, network, media, rating, safety)
+  ├─ features (content, behaviour, temporal, network, media, rating, meta)
   ├─ detectors (independent, versioned, emit signals)
-  ├─ fusion (family aggregation → logistic → isotonic calibration)
+  ├─ fusion (family aggregation + learned per-code evidence)
+  ├─ risk model (linear + gradient-boosted trees + meta-learner)
+  ├─ calibration (isotonic)
+  ├─ conformal control (p-values, prediction set, FPR budget, remove veto)
   ├─ decision (policy thresholds → allow/label/downrank/hold/escalate/remove)
   ├─ safety routing (SAFETY_REVIEW ⇒ decision floor escalate, autoRemove blocked)
-  └─ explain (top contributions, reason codes, confidence, statement of reasons)
+  ├─ triage (boundary, uncertainty, family disagreement, safety)
+  └─ explain (contributions, reason codes, confidence, statement of reasons)
 ```
 
 ### Signal contract
@@ -66,14 +71,24 @@ Across families:
 logit(p) = policy.intercept
          + Σ policy.familyWeights[family] × familyScore[family]
          + policy.modelWeight × logit(calibratedModelScore)
+         + policy.evidenceWeight × evidenceLogit
 ```
 
+- `evidenceLogit` is the sum of learned per-reason-code log-likelihood ratios,
+  weighted by detector confidence (see [ENGINE.md](ENGINE.md#3-detectors-and-evidence)).
+- `calibratedModelScore` comes from the stacked risk model (linear + trees),
+  then isotonic calibration.
 - `p` is clamped to 0.999.
 - A hard flag raises `p` to at least `hardFlagFloor` (0.82 by default) but never
   auto-removes without policy opt-in and confidence.
-- Isotonic calibration knots live in the model artifact.
+- Isotonic calibration knots, tree ensembles, stack weights, evidence LLRs,
+  feature statistics, and conformal quantiles all live in the model artifact.
 - Confidence is a function of data completeness, signal confidence, family
   diversity, and model calibration quality.
+- Conformal p-values are computed after fusion. If the prediction set still
+  contains `clean`, an auto-removal is vetoed and escalated.
+- Triage priority is computed last so it can include the conformal abstention
+  and safety routing.
 
 ### Decisions
 

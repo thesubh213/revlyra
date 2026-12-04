@@ -1,0 +1,28 @@
+# Release notes configuration.
+# GitHub uses this to group pull requests in generated release notes.
+changelog:
+  categories:
+    - title: Engine and model
+      labels:
+        - engine
+        - model
+        - detectors
+    - title: Backend and console
+      labels:
+        - backend
+        - console
+    - title: Documentation
+      labels:
+        - documentation
+        - docs
+    - title: Tooling and CI
+      labels:
+        - dependencies
+        - ci
+        - tooling
+    - title: Other changes
+      labels:
+        - "*"
+  exclude:
+    labels:
+      - skip-changelog

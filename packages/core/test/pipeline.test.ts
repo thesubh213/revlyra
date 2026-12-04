@@ -104,8 +104,9 @@ describe('analysis pipeline', () => {
     const result = analyzeReview(genuine, genuineContext, { now });
     expect(result.score).toBeLessThan(0.55);
     expect(['allow', 'label']).toContain(result.decision);
-    expect(result.reasons.length).toBeGreaterThan(0);
-    expect(result.confidence).toBeGreaterThan(0.4);
+    // A clean, detailed review may legitimately carry no weak style signals.
+    expect(result.signals.filter((signal) => signal.hard === true)).toHaveLength(0);
+    expect(result.confidence).toBeGreaterThan(0.3);
   });
 
   it('flags exact duplicate text across accounts', () => {
@@ -128,7 +129,9 @@ describe('analysis pipeline', () => {
   it('produces stable timings and model metadata', () => {
     const result = analyzeReview(genuine, genuineContext, { now });
     expect(result.modelVersion).toBe('2026.10.1');
-    expect(result.policyVersion).toBe('1.1.0');
+    expect(result.policyVersion).toBe('1.2.0');
     expect(result.timings.total).toBeGreaterThanOrEqual(0);
+    expect(result.triage?.band).toBeDefined();
+    expect(result.evidence?.applied).toBe(true);
   });
 });

@@ -22,19 +22,34 @@ const result = analyzeReview(
   { policy: getPolicyPreset('balanced') },
 );
 
-console.log(result.score, result.decision, result.reasons);
+console.log(
+  result.score,
+  result.decision,
+  result.conformal?.predictionSet,
+  result.triage?.band,
+  result.reasons,
+);
 ```
 
 Includes:
-- Unicode normalization, homoglyph mapping, contact masking, language detection
+- Unicode normalization, homoglyph mapping, contact masking, language
+  detection, and an evasion score for leetspeak/spacing/bidi obfuscation
 - SHA-256, FNV-1a, SimHash-64, MinHash/LSH
-- Content, behaviour, temporal, network, media, rating, policy, graph, semantic detectors
-- Calibrated logistic fusion, decisions, reason codes
+- Content, behaviour, temporal, network, media, rating, policy, graph, semantic
+  detectors (50 stable reason codes)
+- Family fusion plus learned per-code evidence log-likelihood ratios
+- Stacked linear + gradient-boosted tree risk model and isotonic calibration
+- Split-conformal risk control (p-values, prediction sets, FPR budget)
+- Uncertainty-aware human triage (`triageAnalysis`, `rankForReview`)
+- PSI/KS feature drift monitoring (`auditFeatureDrift`)
+- Exact per-review linear contributions
 - Review selector with near-duplicate clustering and diversity
 - Trust-weighted item integrity
 - Co-review graph detection with label propagation and a FRAUDAR-inspired peel
 
-Model and policy artifacts are versioned JSON. The baseline model is
-`src/model/baseline.json`.
+Model artifacts are versioned JSON. The baseline weights live in
+`src/model/baseline.json`; generated evidence, feature statistics and conformal
+quantiles live in `src/model/calibration.json`.
 
-See the repository [README](../../README.md) and [DETECTORS.md](../../docs/DETECTORS.md).
+See the repository [README](../../README.md),
+[ENGINE.md](../../docs/ENGINE.md) and [DETECTORS.md](../../docs/DETECTORS.md).

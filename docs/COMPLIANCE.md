@@ -64,6 +64,13 @@ Silent "not-recommended" demotions are replaced by selector `exclusions`
 lists (with `SELECTION_*` reasons) — no visibility change happens without an
 explanable reason code.
 
+**Conformal veto as a due-process control.** Any automatic removal must pass
+both the policy threshold and the split-conformal test. When the calibration
+corpus cannot exclude `clean` at the configured `alpha`, the engine downgrades
+`remove` to `escalate` and routes the case to a human. This is deliberately
+conservative: it can only reduce automated removals, and the conformal p-values
+are stored with the decision for audit.
+
 ## United Kingdom — DMCCA 2024 (Schedule 20 ¶13, CMA Guidance CMA208)
 
 Publishers must take "reasonable and proportionate steps" to prevent, detect,

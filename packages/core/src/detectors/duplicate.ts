@@ -80,6 +80,28 @@ function run(ctx: DetectorContext): Signal[] {
     );
   }
 
+  const evasion = features['text.evasionScore'] ?? 0;
+  if (evasion >= 0.4) {
+    const stats = ctx.normalized.stats;
+    signals.push(
+      signal(
+        'TEXT_EVASION_ATTEMPT',
+        'content',
+        Math.min(0.8, 0.3 + evasion * 0.55),
+        0.72,
+        'The review uses deliberate text-obfuscation patterns (leetspeak, spaced letters, bidi controls, or invisible characters) consistent with evading duplicate or classifier checks.',
+        {
+          evasionScore: Number(evasion.toFixed(3)),
+          zeroWidth: stats.zeroWidthRemoved,
+          homoglyphs: stats.homoglyphsMapped,
+          leetTokens: stats.leetTokens ?? 0,
+          spacedLetterRuns: stats.spacedLetterRuns ?? 0,
+          bidiControls: stats.bidiControls ?? 0,
+        },
+      ),
+    );
+  }
+
   return signals;
 }
 

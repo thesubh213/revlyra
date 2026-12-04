@@ -1,23 +1,82 @@
 name: Release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       tag:
-        description: Git tag (e.g. v0.1.0)
+        description: Git tag (e.g. v0.3.0)
         required: true
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
-  publish:
+  verify:
+    name: verify Node packages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile || {
+            echo "Install failed (transient package downloads), retrying"
+            pnpm install --frozen-lockfile
+          }
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Synthetic evaluation gate
+        run: pnpm eval
+
+  verify-backend:
+    name: verify Python backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Tests
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Training smoke run
+        working-directory: backend
+        run: python scripts/train.py --quick
+      - name: Reason-code coverage gate
+        working-directory: backend
+        run: python scripts/inspect_types.py --per-type 6
+
+  publish:
+    name: publish and create release
+    needs: [verify, verify-backend]
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -31,11 +90,25 @@ jobs:
             echo "Install failed (transient package downloads), retrying"
             pnpm install --frozen-lockfile
           }
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm build
-      - name: Publish public packages
+      - name: Pack public packages
+        run: |
+          mkdir -p dist-packages
+          pnpm --filter @revlyra/core pack --pack-destination dist-packages
+          pnpm --filter @revlyra/sdk pack --pack-destination dist-packages
+          pnpm --filter @revlyra/transformer pack --pack-destination dist-packages
+          pnpm --filter revlyra pack --pack-destination dist-packages
+      - name: Publish to npm
+        if: env.NODE_AUTH_TOKEN != ''
         run: pnpm -r publish --access public --provenance --no-git-checks
+      - name: Create GitHub release
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$RELEASE_TAG" dist-packages/*.tgz \
+            --title "Revlyra $RELEASE_TAG" \
+            --generate-notes \
+            --verify-tag || \
+          gh release create "$RELEASE_TAG" dist-packages/*.tgz \
+            --title "Revlyra $RELEASE_TAG" \
+            --generate-notes

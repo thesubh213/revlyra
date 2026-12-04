@@ -3,7 +3,7 @@ import { mergePolicy, validatePolicy } from './schema';
 
 const BASE: Policy = {
   id: 'balanced',
-  version: '1.1.0',
+  version: '1.2.0',
   familyWeights: {
     content: 2.8,
     behaviour: 2.2,
@@ -15,6 +15,7 @@ const BASE: Policy = {
     policy: 0.9,
   },
   modelWeight: 1.1,
+  evidenceWeight: 0.2,
   intercept: -3.3,
   thresholds: {
     label: 0.3,
@@ -29,6 +30,9 @@ const BASE: Policy = {
   // Safety routing on by default: incident reports escalate to the human
   // channel and are never auto-removed (doc 2.2/5.1).
   safety: { enabled: true, styleSuppression: true },
+  // Split-conformal risk control: alpha is the false-positive budget. When
+  // the prediction set cannot rule out a clean review, auto-removal is vetoed.
+  conformal: { enabled: true, alpha: 0.05, vetoAutoRemove: true, minCalibrationSize: 100 },
   // Recency + verified weighting defaults (doc 1/5.1).
   integrity: {
     recencyHalfLifeDays: 120,

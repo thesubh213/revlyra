@@ -36,11 +36,21 @@ export const integrityConfigSchema = z
   })
   .optional();
 
+export const conformalConfigSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    alpha: z.number().min(0.001).max(0.5).optional(),
+    vetoAutoRemove: z.boolean().optional(),
+    minCalibrationSize: z.number().int().min(10).max(1_000_000).optional(),
+  })
+  .optional();
+
 export const policySchema = z.object({
   id: z.string().min(1),
   version: z.string().min(1),
   familyWeights: familyWeightsSchema,
   modelWeight: z.number().min(0).max(10),
+  evidenceWeight: z.number().min(0).max(2).optional(),
   intercept: z.number().min(-20).max(20),
   thresholds: thresholdsSchema,
   hardFlagFloor: z.number().min(0).max(1),
@@ -48,6 +58,7 @@ export const policySchema = z.object({
   autoRemove: z.boolean(),
   safety: safetyConfigSchema,
   integrity: integrityConfigSchema,
+  conformal: conformalConfigSchema,
   disabledDetectors: z.array(z.string()),
   disabledFamilies: z.array(
     z.enum(['content', 'behaviour', 'temporal', 'media', 'network', 'graph', 'rating', 'policy']),
@@ -66,5 +77,6 @@ export function mergePolicy(base: Policy, override: Partial<Policy>): Policy {
     thresholds: { ...base.thresholds, ...(override.thresholds ?? {}) },
     safety: { ...(base.safety ?? {}), ...(override.safety ?? {}) },
     integrity: { ...(base.integrity ?? {}), ...(override.integrity ?? {}) },
+    conformal: { ...(base.conformal ?? {}), ...(override.conformal ?? {}) },
   });
 }

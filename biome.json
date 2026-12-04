@@ -8,6 +8,7 @@
       "!**/node_modules",
       "!**/data",
       "!**/.commandcode",
+      "!backend",
       "!pnpm-lock.yaml",
       "!docs/Online Review Ecosystem Challenges.md"
     ]

@@ -85,6 +85,28 @@ jobs:
           node -e "const m=require('revlyra');if(!m.createRevlyra)process.exit(1)"
           node node_modules/revlyra/dist/cli/index.js --help
 
+  backend:
+    name: backend (python, model + fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install
+        run: pip install -r backend/requirements.txt
+      - name: API and engine tests
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Training smoke run
+        working-directory: backend
+        run: python scripts/train.py --quick
+      - name: Reason-code coverage gate
+        working-directory: backend
+        run: python scripts/inspect_types.py --per-type 6
+
   audit:
     name: dependency audit
     runs-on: ubuntu-latest

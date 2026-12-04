@@ -111,7 +111,7 @@ describe('analyzeReview normalizations and defaults', () => {
       'duplicate',
     ];
     const result = analyzeReview(review(), {}, { policy: custom });
-    expect(result.policyVersion).toBe('1.1.0');
+    expect(result.policyVersion).toBe('1.2.0');
     expect(result.signals).toEqual([]);
   });
 });

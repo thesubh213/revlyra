@@ -5,10 +5,30 @@ and should be reflected in your UI, policies, and appeals process.
 
 ## Evaluation limits
 
-The bundled synthetic evaluation (`pnpm eval`) reports perfect precision/recall on
-its own injected attacks. That corpus is intentionally easy: attacks share text,
-timing, media hashes, or network context. It validates the plumbing and regression
-behavior, not real-world accuracy. Measure on your own reviewer-disjoint labels.
+The bundled synthetic evaluation reports very high scores (F1 0.9932 on the
+held-out split). That corpus is intentionally easy: attacks share text, timing,
+media hashes, or network context, and the generator is the same one used for
+training. It validates the plumbing and guards regressions; it is not a
+real-world accuracy claim. Measure on reviewer-disjoint labelled data from your
+own traffic.
+
+## Statistical limits
+
+- **Conformal guarantees are marginal and assume exchangeability.** The 5% FPR
+  budget is an average over exchangeable clean traffic. Traffic drift, seasonal
+  shifts, and tenant-specific attack campaigns break the assumption. Recalibrate
+  on recent data, or use group-conditional (Mondrian) conformal if you need
+  per-segment guarantees.
+- **Saturated scores reduce conformal usefulness.** When clean scores cluster
+  at 0 and attack scores at 1, the abstain region is tiny. Real traffic is less
+  separable; expect more abstentions there.
+- **Stacked ensembles are less transparent than a linear model.** The linear
+  component has exact per-feature contributions; tree interactions are not
+  decomposed into Shapley values. Use the reason codes and linear contributions
+  for explanations, and treat the ensemble as a ranking layer.
+- **Learned evidence is only as good as its labels.** Per-code LLRs inherit
+  label bias. Rare codes are shrunk toward zero and codes with support below 30
+  are ignored, but a biased calibration corpus still produces biased weights.
 
 ## Detection limits
 

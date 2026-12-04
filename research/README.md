@@ -18,11 +18,15 @@ pnpm eval:json
 - a 35-review/24h burst against a 1/day baseline
 - reused images across accounts
 - a 10-review five-star rating bomb against a 50-review baseline
-- 200 clean reviews with established reviewers
+- prompt-injection, conditional-incentive, suppression, and insider cases
+- leetspeak, letter-spaced, and bidi-control evasion cases
+- 200 clean reviews with established reviewers, including safety reports
 
 `research/eval/run.mjs` reports precision, recall, F1, false-positive rate,
 ROC-AUC, PR-AUC, and per-attack recall. The gate requires recall ≥ 0.85,
-F1 ≥ 0.85, and FPR ≤ 3% at score ≥ 0.75.
+F1 ≥ 0.85, and FPR ≤ 3% at score ≥ 0.75, plus expected reason codes for the
+detector classes above (including `TEXT_EVASION_ATTEMPT`) and safety routing
+with zero auto-removals.
 
 **These numbers are synthetic.** The attacks are deliberately detectable and
 share fingerprints/timing/network context. Do not present them as real-world

@@ -62,7 +62,16 @@ Response: `AnalysisResult` plus `reviewId` and optional `mediaWarnings`.
 
 Key fields: `score`, `band`, `decision`, `confidence`, `dataCompleteness`,
 `signals[]`, `reasons[]`, `familyScores`, `modelVersion`, `policyVersion`,
-`provisional`, `timings`.
+`provisional`, `timings`, plus the 0.3.0 engine blocks:
+- `conformal` — `alpha`, `pClean`, `pManipulation`, `predictionSet`
+  (`["clean"]`, `["manipulation"]`, or both when abstaining), `abstain`,
+  `calibrationSize`, `version`.
+- `triage` — `priority`, `band`, `reasons[]`, `nearBoundary`, `uncertainty`,
+  `familyDisagreement`.
+- `contributions[]` — signed linear model contributions with `feature`, `value`,
+  `weight`, `mean`, `contribution`, `direction`.
+- `evidence` — learned evidence log-odds, whether it was applied, and per-code
+  contributions.
 
 The same review text from a different reviewer on the same item returns
 `TEXT_EXACT_DUPLICATE_CROSS_ACCOUNT` and a score ≥ 0.9.

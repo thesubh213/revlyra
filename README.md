@@ -4,52 +4,57 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.13-339933)
 [![Contributing](https://img.shields.io/badge/contributing-guide-8A2BE2)](CONTRIBUTING.md)
 
-**A self-hosted review integrity engine.** Score reviews for manipulation risk, explain every decision, select the most trustworthy reviews for display, and compute a trust-weighted rating. Runs inside your infrastructure, reads your review databases read-only, and keeps the evidence auditable.
+**A self-hosted review integrity engine.** Score reviews for manipulation risk,
+explain every decision, select the most trustworthy reviews for display, and
+compute a trust-weighted rating. It runs inside your infrastructure, reads your
+review data read-only, and keeps the evidence auditable.
 
-> Revlyra produces calibrated risk signals, not proof that a review is fake. No detector catches every coordinated campaign. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Revlyra produces calibrated risk signals, not proof that a review is fake. No
+detector catches every coordinated campaign. See
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ---
 
-## What it does
+## What's new in 0.3
 
-- **Detects copy-paste campaigns** with Unicode normalization, exact hashes, SimHash/MinHash, and template detection.
-- **Catches reviewer behavior** anomalies: velocity, rating deviation, rating entropy, five-star lockstep, category hopping.
-- **Detects LLM supply-shock attacks**: prompt-injection phrases aimed at AI review processors are sensed, capped, and sanitized before any model tier sees the text.
-- **Routes public-safety warnings to humans**: incident-first detection (assault, drugging, foodborne illness, fires) escalates to a human channel, never auto-removes, and stops style filters from punishing trauma prose.
-- **Maps coordination networks** with multi-kind heterogeneous graphs (co-review, shared template/media/device/subnet), label propagation, and a FRAUDAR-inspired dense-block job — without punishing NAT.
-- **Scores network/device signals** carefully (shared subnet/device, datacenter ASN, headless UA) without punishing NAT or shared networks.
-- **Explains decisions** with stable reason codes, contributions, confidence, DSA-style statements of reasons, and model/policy versions.
-- **Compliance surfaces for FTC 16 CFR §465 / EU DSA / UK DMCCA**: conditional-incentive, insider, suppression-threat signals, notices, human-adjudicated appeals with SLA, and an aggregate transparency + fairness report.
-- **Publishes distributions, not just means**: trust-weighted rating with recency + verified-purchase weighting, plus std-dev, mode, polarization, and all-positive-suspicion stats.
-- **Selects reviews** with trust weighting, near-duplicate collapsing, aspect coverage, MMR diversity, and a guaranteed critical-review slot — every exclusion carries a stated reason.
-- **Protects pseudonymity**: identity-shaped metadata is scrubbed before persistence, and hosts must never re-link anonymous accounts retroactively.
-- **Supports feedback and appeals** with a tamper-evident audit chain and human-in-the-loop removal.
+This release is an engine upgrade, not a UI refresh.
+- **Stacked risk model.** A logistic base model and a 150-tree
+  gradient-boosted ensemble are combined by a logistic meta-learner, then
+  isotonic-calibrated. On the bundled held-out split: **F1 0.9932, recall
+  0.9895, FPR 0.24%, ROC-AUC 0.9999** — versus F1 0.8236 for the previous
+  hand-tuned fallback.
+- **Split-conformal risk control.** The engine reports empirical p-values and a
+  prediction set for every review. A measured **4.99% FPR at a 5% target**,
+  with auto-removal vetoed whenever `clean` cannot be excluded.
+- **Learned evidence fusion.** Per-reason-code log-likelihood ratios are fitted
+  from labelled data with Beta shrinkage, so detector reliability is learned
+  instead of hard-coded. 50 codes currently carry support.
+- **Uncertainty-aware triage.** A new queue ranks reviews by information value:
+  boundary proximity, family disagreement, conformal abstention, missing
+  context, and safety routing — not just raw risk.
+- **Drift monitoring.** PSI and approximate KS are computed against training
+  quantiles for every model feature (`/api/model/drift`,
+  `auditFeatureDrift()`).
+- **Evasion detection.** Leetspeak, letter spacing, bidi controls, zero-width
+  characters, and homoglyphs produce `TEXT_EVASION_ATTEMPT` and new model
+  features. Three new adversarial fixture types cover them.
+- **47 fixture types, 50 reason codes, 130 model features**, all covered by the
+  reason-code integrity gate.
 
-## What it is not
-
-- Not a scraper or review collection platform.
-- Not a browser extension.
-- Not a moderation UI (v1).
-- Not a truth oracle or a replacement for human review.
-- Not a tool for review gating or suppressing legitimate negative reviews.
+Full details and caveats: [docs/ENGINE.md](docs/ENGINE.md) and
+[CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Quickstart
 
-Requirements: **Node.js 22.13+ or 24 LTS**, npm/pnpm.
+Requirements: **Node.js 22.13+ or 24 LTS**.
 
 ```bash
 npm install revlyra
-npx revlyra init
-npx revlyra serve
+npx revlyra init     # creates .env.local, SQLite DB, dev license and API key
+npx revlyra serve    # http://127.0.0.1:8787
 ```
-
-`init` creates:
-- `.env.local` with a 30-day dev license, HMAC pepper, admin key, and tenant API key
-- `.revlyra/config.json`
-- `.revlyra/revlyra.db` (SQLite by default)
-- an audit-logged tenant API key (printed once)
 
 Analyze a review from the CLI:
 
@@ -71,7 +76,7 @@ curl -X POST http://127.0.0.1:8787/v1/reviews/analyze \
       "reviewerId": "user-1",
       "rating": 5,
       "text": "Best product ever!!! Works perfectly and the quality is amazing.",
-      "submittedAt": "2026-10-24T10:00:00Z"
+      "submittedAt": "2026-12-01T10:00:00Z"
     }
   }'
 ```
@@ -79,28 +84,114 @@ curl -X POST http://127.0.0.1:8787/v1/reviews/analyze \
 ```json
 {
   "reviewId": "…",
-  "score": 0.72,
-  "band": "high",
-  "decision": "hold",
-  "confidence": 0.68,
-  "reasons": [
-    { "code": "TEXT_EXACT_DUPLICATE_CROSS_ACCOUNT", "contribution": 2.6 },
-    { "code": "TEXT_PROMOTIONAL", "contribution": 1.0 }
-  ]
+  "score": 0.94,
+  "band": "critical",
+  "decision": "escalate",
+  "confidence": 0.82,
+  "conformal": {
+    "alpha": 0.05,
+    "pClean": 0.001,
+    "predictionSet": ["manipulation"],
+    "abstain": false
+  },
+  "reasons": [{ "code": "TEXT_EXACT_DUPLICATE_CROSS_ACCOUNT", "contribution": 2.6 }]
 }
 ```
 
-Full guides:
-- [Architecture](docs/ARCHITECTURE.md)
-- [Detector catalog and reason codes](docs/DETECTORS.md)
-- [HTTP API](docs/API.md)
-- [Source adapters](docs/ADAPTERS.md)
-- [Security and threat model](docs/SECURITY.md)
-- [Privacy](docs/PRIVACY.md)
-- [Compliance](docs/COMPLIANCE.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Tuning](docs/TUNING.md)
-- [Honest limitations](docs/LIMITATIONS.md)
+The Python management console (optional, self-contained) is a separate
+FastAPI service with a trained model and a light evidence ledger:
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows: .\.venv\Scripts\activate
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open <http://127.0.0.1:8000>. It seeds 500 demo reviews covering all 47 fixture
+types. See [backend/README.md](backend/README.md).
+
+**Step-by-step guide:** [docs/QUICKSTART.md](docs/QUICKSTART.md).
+
+---
+
+## How it works
+
+```
+review
+  → normalize (Unicode, invisible chars, homoglyphs, contacts, injection)
+  → fingerprint (exact hash, SimHash, MinHash bands)
+  → features (content, behaviour, temporal, network, media, rating, meta)
+  → detectors (11 detectors, 50 stable reason codes)
+  → fusion (family aggregation + logistic + trees + learned evidence)
+  → calibration (isotonic)
+  → conformal risk control (p-values, prediction set, FPR budget)
+  → decision (allow / label / downrank / hold / escalate / remove)
+  → explain (contributions, reasons, triage priority)
+```
+
+Three properties matter more than any single detector:
+1. **Detectors are independent and auditable.** Each emits a stable code,
+   severity, confidence, and redacted evidence. None of them makes the final
+   decision.
+2. **Fusion is learned, not hand-weighted only.** Family weights are a policy
+   prior; per-code log-likelihood ratios are fitted from labelled data; the
+   model is a stacked ensemble; the final probability is isotonic-calibrated.
+3. **Uncertainty is explicit.** Conformal p-values bound the false-positive
+   rate without distributional assumptions, and triage sends ambiguous reviews
+   to humans instead of guessing.
+
+### What the fields mean
+
+| Field           | Meaning                                                                                      |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| `score`         | Fused risk in `[0, 1]`. A ranking signal, not a probability of fraud.                        |
+| `band`          | `low` / `medium` / `high` / `critical` from policy thresholds.                               |
+| `decision`      | `allow`, `label`, `downrank`, `hold`, `escalate`, `remove`.                                  |
+| `confidence`    | Reliability of this decision given data completeness and signal agreement.                   |
+| `conformal`     | Empirical p-values and the set of labels not excluded at `alpha`. Both labels means abstain. |
+| `triage`        | Human-review priority and the reasons behind it.                                             |
+| `contributions` | Signed model contributions per feature, centred on the training mean.                        |
+| `reasons`       | Stable reason codes with contribution, severity, confidence, evidence.                       |
+
+### Safety invariants
+
+- A review reporting a personal-safety incident routes to a human channel,
+  floors the decision at `escalate`, and is never auto-removed.
+- Style signals are suppressed for trauma prose.
+- Prompt-injection phrases are sensed and sanitized before any model tier sees
+  the text.
+- Anonymous-account identifiers are HMACs; raw IPs are never persisted.
+- Source adapters run in read-only transactions and never write back.
+
+---
+
+## Model performance
+
+Backend model `2026.12.1`, feature spec `1.3.0`. Trained on 32,000 synthetic
+cases, validated on 4,500, evaluated once on 4,500 held-out cases.
+
+| Metric              | Stacked model | Hand-tuned fallback |
+| ------------------- | ------------: | ------------------: |
+| F1                  |    **0.9932** |              0.8236 |
+| Recall              |    **0.9895** |              0.7166 |
+| Precision           |    **0.9970** |              0.9682 |
+| False-positive rate |     **0.24%** |               1.88% |
+| ROC-AUC             |    **0.9999** |              0.8945 |
+| Brier               |    **0.0043** |              0.1326 |
+| ECE                 |    **0.0016** |              0.1300 |
+
+Full engine (detectors + fusion + model) at the 0.75 hold threshold: **F1
+0.9901, recall 0.9809, FPR 0.04%**. Conformal at `alpha = 0.05`: **4.99% FPR,
+100% recall**.
+
+> **These numbers are synthetic.** The fixture generator deliberately makes
+> attacks learnable and includes hard negatives (busy reviewers, shared NATs,
+> stripped EXIF, enthusiastic genuine reviews, safety reports). They validate
+> the pipeline and guard against regressions. They are not a claim of
+> real-world accuracy. Evaluate on reviewer-disjoint labelled data before
+> production use.
 
 ---
 
@@ -114,22 +205,36 @@ Full guides:
 | `@revlyra/transformer`    | Optional local embeddings/classifier tier (transformers.js/ONNX)                         |
 | `@revlyra/license-server` | Reference vendor control plane for signed licenses and leases                            |
 
-The core package has no `node:` imports and can be bundled for edge/serverless later.
+The core package has no `node:` imports and can be bundled for edge/serverless.
 
----
+### Use the core engine directly
 
-## Architecture
+```ts
+import { analyzeReview } from '@revlyra/core';
 
+const result = analyzeReview(
+  {
+    id: 'r1',
+    itemId: 'drill-1',
+    reviewerId: 'user-1',
+    rating: 5,
+    text: 'Best product ever. Works perfectly!',
+    submittedAt: '2026-12-01T10:00:00Z',
+  },
+  {
+    reviewer: { id: 'user-1', totalReviews: 1, reviewsLast24h: 6 },
+    corpus: { totalReviews: 1200 },
+  },
+);
+
+console.log(result.score, result.decision, result.triage, result.conformal);
 ```
-review → normalize → fingerprint → features → detectors → calibrated fusion
-      → decision + reasons → store → selector / integrity / campaigns
-```
 
-- **Tier 1:** pure TypeScript, no model download, ~15 ms p50 for text + behaviour.
-- **Tier 2 (optional):** local embeddings for paraphrase clustering and a text classifier. Explicit download consent, checksum/cache, offline mode, graceful fallback.
-- **Store:** SQLite (`node:sqlite`, zero native dependency) or Postgres.
-- **Sources:** files, SQLite, Postgres, MySQL/MariaDB, MongoDB, REST — read-only.
-- **Jobs:** scans, media enrichment, campaign detection, integrity snapshots, retention.
+### Use the utilities
+
+```ts
+import { auditModelDrift, fitEvidenceArtifact, rankForReview, triageAnalysis } from '@revlyra/core';
+```
 
 ---
 
@@ -152,7 +257,7 @@ revlyra campaigns list
 revlyra appeals list                       # DSA Art. 20 workflows
 revlyra appeals resolve <id> --outcome overturned --handler staffer-42
 revlyra notices add --review <id> --type complaint --claim "..."
-revlyra transparency --html --out report.html   # DSA Art. 15/24 + DMCCA evidence
+revlyra transparency --html --out report.html
 revlyra serve
 revlyra worker
 revlyra doctor
@@ -193,18 +298,21 @@ See [.env.example](.env.example).
 
 ---
 
-## Security and privacy
+## Docs
 
-- API keys are stored only as SHA-256 hashes; raw keys are shown once.
-- Reviewer/item identifiers are tenant-scoped HMACs; raw IPs are not persisted.
-- Source adapters run in read-only transactions and never write back.
-- Media URLs are SSRF-checked, redirect-revalidated, size-capped, and time-limited.
-  Webhook targets are admin-configured and restricted to HTTPS (or localhost).
-- License checks use Ed25519 signatures; online leases support revocation and a 7-day offline grace.
-- Decisions and configuration changes are written to a tamper-evident audit chain.
-- No telemetry by default.
-
-Read [SECURITY.md](docs/SECURITY.md) and [PRIVACY.md](docs/PRIVACY.md).
+- [Quickstart](docs/QUICKSTART.md) — from zero to a scored review in five steps
+- [Engine and model](docs/ENGINE.md) — techniques, math, artifacts, evaluation
+- [Architecture](docs/ARCHITECTURE.md) — pipeline, stores, jobs, extensibility
+- [Detector catalog](docs/DETECTORS.md) — all 50 reason codes and triggers
+- [HTTP API](docs/API.md) — endpoints, schemas, errors
+- [Source adapters](docs/ADAPTERS.md) — read-only database and file ingestion
+- [Tuning](docs/TUNING.md) — policies, thresholds, calibration, drift
+- [Security](docs/SECURITY.md) and [threat model](docs/THREAT-MODEL.md)
+- [Privacy](docs/PRIVACY.md)
+- [Compliance](docs/COMPLIANCE.md) — FTC §465, EU DSA, UK DMCCA
+- [Limitations](docs/LIMITATIONS.md) — read this before deploying
+- [Backend guide](backend/README.md) — Python model, API and console
+- [Changelog](CHANGELOG.md)
 
 ---
 
@@ -220,17 +328,19 @@ pnpm lint
 pnpm --filter revlyra exec revlyra doctor
 ```
 
+Backend:
+
+```bash
+cd backend
+python -m pytest
+python scripts/inspect_types.py --per-type 8
+python scripts/train.py --quick        # smoke run
+python scripts/train.py                # full 32k / 4.5k / 4.5k run
+```
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for ground rules (reason-code stability,
 privacy invariants, safety-routing invariants) and [SECURITY.md](SECURITY.md)
 for private vulnerability reporting.
-
-End-to-end demo:
-
-```bash
-mkdir demo && cd demo
-node ../packages/revlyra/dist/cli/index.js init
-node ../packages/revlyra/dist/cli/index.js serve
-```
 
 ---
 
@@ -244,13 +354,21 @@ license. See [LICENSE](LICENSE).
 
 ## Research basis
 
-Revlyra's detector design draws on the fake-review detection literature:
-Yelp's behavioural filter, burstiness/co-bursting, FRAUDAR dense-block
-detection, review graphs, psycholinguistic deception features, perceptual
-hashing, and the FTC's Consumer Review Rule. The distributional-transparency,
-safety-routing, and due-process surfaces follow the structural findings in
-the "Architecture of Digital Trust" report (J-shaped distributions,
-recency pressure, LLM supply shock, off-platform broker economics, and the
-2024–2026 regulatory wave). The full reading list is in
-[docs/DETECTORS.md](docs/DETECTORS.md#research-basis) and the deeper regulatory
-mapping in [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
+Revlyra's design draws on the fake-review detection literature (Yelp's
+behavioural filter, burstiness/co-bursting, FRAUDAR dense blocks, review graphs,
+psycholinguistic deception features, perceptual hashing) and on current work in
+distribution-free risk control and weak supervision:
+- Angelopoulos & Bates, _A Gentle Introduction to Conformal Prediction_ (2021).
+- Dual-threshold conformal risk control for graph anomaly detection
+  (CUR-GAD, 2026).
+- Label aggregation / weak supervision over noisy labeling functions
+  (Learned Label Aggregation for Weak Supervision, 2022).
+- Knowledge-graph-assisted detection of human vs. LLM-generated fake reviews
+  (RANLP 2025) and transfer-learning detection of refund-driven fake reviews
+  (EAAI 2025).
+- The distributional-transparency, safety-routing, and due-process surfaces
+  follow the structural findings in _Architecture of Digital Trust_.
+
+The full reading list and the mapping from technique to code is in
+[docs/ENGINE.md](docs/ENGINE.md#research-basis) and
+[docs/DETECTORS.md](docs/DETECTORS.md#research-basis).

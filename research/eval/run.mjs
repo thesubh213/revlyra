@@ -84,6 +84,9 @@ const EXPECTED_CODES = {
   suppression_offer: ['POLICY_REVIEW_SUPPRESSION_OFFER'],
   insider_undisclosed: ['POLICY_UNDISCLOSED_INSIDER'],
   safety_clean: ['SAFETY_REVIEW'],
+  leet_obfuscation: ['TEXT_EVASION_ATTEMPT'],
+  spaced_letters: ['TEXT_EVASION_ATTEMPT'],
+  bidi_override: ['TEXT_EVASION_ATTEMPT'],
 };
 
 const integrityChecks = {

@@ -248,6 +248,11 @@ export function extractContentFeatures(
         (normalized.stats.homoglyphsMapped >= 2 ? 0.5 : 0) +
         (normalized.stats.mixedScriptTokens > 0 ? 0.4 : 0),
     ),
+    'text.evasionScore': normalized.stats.evasionScore ?? 0,
+    'text.leetTokens': Math.min(1, (normalized.stats.leetTokens ?? 0) / 3),
+    'text.spacedLetterRuns': Math.min(1, normalized.stats.spacedLetterRuns ?? 0),
+    'text.elongatedTokens': Math.min(1, (normalized.stats.elongatedTokens ?? 0) / 4),
+    'text.bidiControls': Math.min(1, normalized.stats.bidiControls ?? 0),
     'text.ratingPolarityGap': Math.abs(polarity - expectedPolarity),
   };
 

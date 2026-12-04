@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eef1ec" />
+    <title>Revlyra · Review integrity</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f3f43'/%3E%3Crect x='8' y='16' width='4' height='8' fill='%23fbfcfa'/%3E%3Crect x='14' y='11' width='4' height='13' fill='%23fbfcfa'/%3E%3Crect x='20' y='7' width='4' height='17' fill='%23fbfcfa'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24">
+        <path d="M12 19V5m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24">
+        <path d="M12 5v14m0 0 6-6m-6 6-6-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 4 3.5 19h17L12 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        <path d="M12 9v4m0 3h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+    </svg>
+
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="wordmark" href="#/overview" aria-label="Revlyra overview">
+          <span class="wordmark-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="wordmark-text">Revlyra</span>
+          <span class="wordmark-sub">review integrity</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary">
+          <a data-route="overview" href="#/overview">Overview</a>
+          <a data-route="queue" href="#/queue">Queue <em id="nav-queue-count">—</em></a>
+          <a data-route="triage" href="#/triage">Triage</a>
+          <a data-route="reviews" href="#/reviews">Reviews</a>
+          <a data-route="model" href="#/model">Model</a>
+          <a data-route="dataset" href="#/dataset">Dataset</a>
+          <a data-route="playground" href="#/playground">Lab</a>
+        </nav>
+
+        <div class="masthead-actions">
+          <label class="search">
+            <svg><use href="#i-search" /></svg>
+            <input id="global-search" type="search" placeholder="Search reviews, items, reviewers" autocomplete="off" />
+          </label>
+          <a class="btn btn-primary" href="#/playground">New analysis</a>
+        </div>
+      </div>
+      <div class="masthead-meta">
+        <span>Workspace <strong>demo</strong></span>
+        <span>Model <strong id="model-version">—</strong></span>
+        <span>Dataset <strong id="dataset-status">—</strong></span>
+        <span class="model-state"><i></i> Calibrated</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="view" id="view">
+        <div class="skeleton-page">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-block"></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="drawer-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

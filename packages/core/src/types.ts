@@ -258,6 +258,12 @@ export interface NormalizationStats {
   emojiCount: number;
   script: string;
   injectionHits: number;
+  bidiControls?: number;
+  leetTokens?: number;
+  elongatedTokens?: number;
+  spacedLetterRuns?: number;
+  repeatedPunctuationRuns?: number;
+  evasionScore?: number;
 }
 
 export interface FamilyScore {
@@ -275,6 +281,54 @@ export interface Reason {
   confidence: number;
   message: string;
   evidence: Record<string, unknown>;
+}
+
+/** Per-review model explanation: raw feature value, learned weight and the
+ * signed contribution of that feature to the model log-odds. */
+export interface FeatureContribution {
+  feature: string;
+  value: number;
+  weight: number;
+  mean: number;
+  contribution: number;
+  direction: 'risk' | 'protective';
+}
+
+/** Distribution-free risk control (split conformal) block. */
+export interface ConformalResult {
+  /** Family-wise significance level used for the prediction set. */
+  alpha: number;
+  /** Empirical p-value for the "clean" label; smaller means more anomalous. */
+  pClean: number;
+  /** Empirical p-value for the "manipulation" label; smaller means safer. */
+  pManipulation: number;
+  /** Labels not excluded at `alpha`. Both labels means abstain. */
+  predictionSet: Array<'clean' | 'manipulation'>;
+  /** True when both labels survive: the evidence is inconclusive. */
+  abstain: boolean;
+  /** Calibration-set size used to compute the p-values. */
+  calibrationSize: number;
+  /** Artifact version, for audit. */
+  version: string;
+}
+
+/** Concrete review prioritisation for the human moderation queue. */
+export interface TriageResult {
+  priority: number;
+  band: 'routine' | 'watch' | 'review' | 'urgent';
+  reasons: string[];
+  nearBoundary: boolean;
+  uncertainty: number;
+  familyDisagreement: number;
+}
+
+/** Learned evidence from a labelled calibration corpus. */
+export interface EvidenceContribution {
+  code: string;
+  family: SignalFamily;
+  llr: number;
+  weight: number;
+  contribution: number;
 }
 
 export interface AnalysisResult {
@@ -295,6 +349,18 @@ export interface AnalysisResult {
   /** Present when a safety-cue review was routed to the human safety channel
    * (DSA-safe moderation: never silently demoted or auto-removed). */
   safety?: SafetyRouting;
+  /** Present when the model artifact ships conformal calibration data. */
+  conformal?: ConformalResult;
+  /** Ranked model contributions for this review (linear models are exact). */
+  contributions?: FeatureContribution[];
+  /** Human-review prioritisation derived from uncertainty and risk. */
+  triage?: TriageResult;
+  /** Learned detector evidence applied during fusion. */
+  evidence?: {
+    logit: number;
+    applied: boolean;
+    contributions: EvidenceContribution[];
+  };
   timings: Record<string, number>;
 }
 
@@ -317,6 +383,8 @@ export interface Policy {
   version: string;
   familyWeights: Record<SignalFamily, number>;
   modelWeight: number;
+  /** Weight of the learned per-code evidence log-odds (0 disables). */
+  evidenceWeight?: number;
   intercept: number;
   thresholds: PolicyThresholds;
   hardFlagFloor: number;
@@ -335,16 +403,81 @@ export interface Policy {
     unverifiedFactor?: number;
     ensureCritical?: boolean;
   };
+  /** Split-conformal risk control. When enabled, an auto-removal is vetoed if
+   * the conformal prediction set still contains `clean`. */
+  conformal?: {
+    enabled?: boolean;
+    alpha?: number;
+    vetoAutoRemove?: boolean;
+    minCalibrationSize?: number;
+  };
   disabledDetectors: string[];
   disabledFamilies: SignalFamily[];
+}
+
+export interface FeatureStat {
+  mean: number;
+  scale: number;
+  /** Quantile edges (0..100%) for drift monitoring, ascending. */
+  quantiles?: number[];
+}
+
+export interface TreeEnsemble {
+  learningRate: number;
+  /** Raw log-odds at the ensemble root (before any tree). */
+  init: number;
+  features: string[];
+  /** Each tree is a flat node array. A leaf has feature = -1. */
+  trees: Array<
+    Array<{ feature: number; threshold: number; left: number; right: number; value: number }>
+  >;
+}
+
+export interface EvidenceCodeStat {
+  llr: number;
+  support: number;
+  precision: number;
+}
+
+export interface EvidenceArtifact {
+  version: string;
+  prior: number;
+  codes: Record<string, EvidenceCodeStat>;
+  generatedAt?: string;
+}
+
+export interface ConformalArtifact {
+  version: string;
+  alpha: number;
+  targetFpr: number;
+  calibrationSize: number;
+  /** Threshold on the fused score that controls FPR at `targetFpr`. */
+  cleanQuantile: number;
+  /** Threshold below which a review is confidently not a calibrating attack. */
+  attackQuantile: number;
+  /** Sorted (downsampled) calibration scores for clean reviews. */
+  cleanScores: number[];
+  /** Sorted (downsampled) calibration scores for attack reviews. */
+  attackScores: number[];
+  generatedAt?: string;
 }
 
 export interface ModelArtifact {
   version: string;
   featureSpecVersion: string;
+  kind?: 'linear' | 'tree-ensemble' | 'stack';
   intercept: number;
   weights: Record<string, number>;
+  trees?: TreeEnsemble;
+  stack?: {
+    intercept: number;
+    linearWeight: number;
+    treeWeight: number;
+  };
+  featureStats?: Record<string, FeatureStat>;
   calibration: { kind: 'identity' | 'isotonic'; knots?: Array<{ x: number; y: number }> };
+  evidence?: EvidenceArtifact;
+  conformal?: ConformalArtifact;
   metrics?: Record<string, number>;
 }
 

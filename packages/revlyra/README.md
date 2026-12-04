@@ -22,7 +22,13 @@ const { result } = await runtime.service.ingest('default', {
   },
 });
 
-console.log(result.score, result.decision, result.reasons);
+console.log(
+  result.score,
+  result.decision,
+  result.conformal?.predictionSet,
+  result.triage?.band,
+  result.reasons,
+);
 await runtime.close();
 ```
 
@@ -31,6 +37,8 @@ Features:
 - Files, SQLite, Postgres, MySQL, MongoDB, and REST sources (read-only)
 - Media hashing (optional `sharp`), safe URL fetching, EXIF checks
 - Background jobs: scan, bulk ingest, campaigns, integrity, retention
+- Stacked risk model, learned evidence fusion, conformal risk control,
+  uncertainty-aware triage, and drift monitoring through `@revlyra/core`
 - Tenant API keys, scopes, admin API, signed webhooks, audit chain
 - Ed25519 licenses, dev keys, online leases, entitlement gates
 - CLI: init, keygen, keys, sources, scan, analyze, explain, report, select, serve,
