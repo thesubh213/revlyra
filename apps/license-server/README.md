@@ -47,3 +47,5 @@ The returned `license` value goes into the customer's `REVLYRA_LICENSE_KEY`.
 - Use a KMS/HSM-backed signer and Postgres in production.
 - Store only hashed install IDs; never collect hardware serials.
 - The license server never receives review text or reviewer PII.
+- License format and lease endpoints are independent of engine/model versions;
+  engine 0.3.1 uses the same signed-token and lease contract.

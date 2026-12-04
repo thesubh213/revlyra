@@ -23,8 +23,10 @@ commit history. You can expect an initial response within a few days.
   you integrate with are out of scope.
 - In scope: the HTTP API surface (`packages/revlyra/src/server`), source
   adapters (SSRF protections in `sources/safe-url.ts` and `media/fetch-image.ts`),
-  license/token verification (`license/`), webhook signature handling, and
-  anything enabling identity de-anonymization (privacy.ts and its callers).
+  license/token verification (`license/`), webhook signature handling,
+  model artifact loading and tree evaluation (`packages/core/src/model`,
+  `backend/app/engine/model.py`), conformal/triage math, and anything enabling
+  identity de-anonymization (privacy.ts and its callers).
 - The technical threat model lives in [docs/SECURITY.md](docs/SECURITY.md) and
   [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 

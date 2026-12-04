@@ -29,4 +29,5 @@ Start here depending on what you need.
 - [Contributing](../CONTRIBUTING.md) — ground rules, tests, reason-code stability.
 - [Changelog](../CHANGELOG.md) — release history.
 - [Backend guide](../backend/README.md) — Python service, model artifacts, console.
+- [Cross-runtime parity harness](../research/parity/README.md) — TS/Python score parity.
 - [Research basis](ENGINE.md#research-basis) — papers and reports behind the design.

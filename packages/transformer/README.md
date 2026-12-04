@@ -26,3 +26,9 @@ Safety:
 - Runs locally; no review text leaves the host.
 - Model quality and calibration are the customer's responsibility unless a model
   card says otherwise. Treat LLM-text likelihood as weak evidence.
+
+The returned `paraphraseSimilarity` and `llmLikelihood` hints feed
+`AnalysisContext.semantic`; the core engine turns them into
+`SEM_PARAPHRASE_CLUSTER` / `SEM_LLM_TEXT_LIKELIHOOD` signals and extra model
+features. The semantic tier is optional and never required for the tier-1
+engine, conformal control, or triage.

@@ -314,6 +314,7 @@ See [.env.example](.env.example).
 - [Compliance](docs/COMPLIANCE.md) — FTC §465, EU DSA, UK DMCCA
 - [Limitations](docs/LIMITATIONS.md) — read this before deploying
 - [Backend guide](backend/README.md) — Python model, API and console
+- [Support](SUPPORT.md) and [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](CHANGELOG.md)
 
 ---
